@@ -1,0 +1,15 @@
+# PF11 KL Price Skyline - Python environment
+ipykernel
+requests
+numpy
+pandas
+pyarrow
+matplotlib
+geopandas
+shapely
+pyproj
+osmnx
+networkx
+scipy
+statsmodels
+overturemaps
