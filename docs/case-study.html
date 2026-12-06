@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KL Price Skyline</title>
+<meta name="description" content="Kuala Lumpur's condominium and serviced apartment sales from 2021 to 2026, placed on the buildings they were sold in and drawn in 3D. Like-for-like prices barely moved; the building, not the walk to rail, sets the price; and RM1m buys very different homes in different parts of the city.">
+<style>
+/* Fonts are stored next to this page (docs/fonts), both under the SIL Open Font License */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("fonts/newsreader-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
+:root {
+  --ink: #1d2433;        /* body text */
+  --muted: #5b6474;      /* captions and notes */
+  --head: #8c2f1e;       /* headings: brick */
+  --b0: #c9c4b8;         /* the four price bands, as on the map */
+  --b1: #f0b83c;
+  --b2: #e2702e;
+  --b3: #b02a2a;
+  --blue: #1b64be;       /* the same buildings, as on the map */
+  --paper: #ffffff;
+  --rule: #e6e8ec;
+  --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 19px; line-height: 1.65; }
+a { color: var(--head); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- Opening ---------- */
+.opening { max-width: 1080px; margin: 0 auto; padding: 56px 24px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 440px; gap: 48px; align-items: start; }
+.opening h1 { font-family: var(--sans); font-weight: 700; font-size: 3.2rem; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 8px; color: var(--head); }
+.subtitle { font-family: var(--sans); font-weight: 600; font-size: 1.2rem; line-height: 1.3; color: var(--ink); margin: 0 0 20px; }
+.standfirst { font-size: 1.25rem; line-height: 1.5; margin: 0 0 24px; max-width: 34em; }
+.byline { font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: var(--muted); margin: 0 0 16px; }
+.links { list-style: none; margin: 0; padding: 0; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; }
+.links li { margin: 6px 0; }
+.lead { margin: 0; }
+.lead img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+figcaption { font-size: 0.85rem; line-height: 1.45; color: var(--muted); margin-top: 8px; font-style: italic; }
+
+/* ---------- The margin: a skyline of towers in the four price bands; a tower for each section ---------- */
+.line { max-width: 1080px; margin: 0 auto; padding: 8px 24px 64px; }
+.line-inner { position: relative; padding-left: 64px; max-width: 800px; margin-left: -64px; }
+.line-inner::before {
+  content: ""; position: absolute; left: 6px; top: 18px; bottom: 30px; width: 24px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120'%3E%3Cg fill-opacity='0.35'%3E%3Crect x='2' y='6' width='5' height='26' fill='%23c9c4b8'/%3E%3Crect x='10' y='2' width='5' height='30' fill='%23f0b83c'/%3E%3Crect x='17' y='14' width='5' height='18' fill='%23c9c4b8'/%3E%3Crect x='4' y='62' width='5' height='30' fill='%23e2702e'/%3E%3Crect x='12' y='70' width='5' height='22' fill='%23c9c4b8'/%3E%3Crect x='18' y='56' width='4' height='36' fill='%23b02a2a'/%3E%3C/g%3E%3C/svg%3E") center top / 24px 120px repeat-y;
+}
+section { position: relative; margin-top: 48px; }
+h2 { font-family: var(--sans); font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: var(--head); margin: 0 0 12px; }
+h2::before { /* a tower */
+  content: ""; position: absolute; left: -54px; top: 0; width: 11px; height: 26px;
+  background: var(--head); border-radius: 2px 2px 0 0; box-shadow: 0 0 0 3px var(--paper);
+}
+h3 { font-family: var(--sans); font-weight: 600; font-size: 1.15rem; line-height: 1.3; margin: 32px 0 6px; position: relative; color: var(--ink); }
+h3::before { /* a smaller tower for each finding, in a price band colour */
+  content: ""; position: absolute; left: -51px; top: 3px; width: 7px; height: 16px;
+  background: var(--head); border-radius: 1px 1px 0 0; box-shadow: 0 0 0 3px var(--paper);
+}
+h3.b0::before { background: var(--b0); } h3.b1::before { background: var(--b1); } h3.b2::before { background: var(--b2); } h3.b3::before { background: var(--b3); } h3.blue::before { background: var(--blue); }
+p { margin: 0 0 14px; max-width: 40em; }
+.figure-line { font-family: var(--sans); margin: 4px 0 10px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.figure-line b { font-weight: 700; font-size: 2rem; line-height: 1; color: var(--head); }
+.figure-line.blue b { color: var(--blue); }
+.figure-line.b2 b { color: var(--b2); }
+.figure-line.b3 b { color: var(--b3); }
+.figure-line b .and { font-size: inherit; color: var(--muted); font-weight: 600; }
+.figure-line b .c-blue { color: var(--blue); } .figure-line b .c-raw { color: #c08a3e; } .figure-line b .c-b1 { color: #c98f10; }
+.figure-line > span { font-weight: 600; font-size: 0.95rem; color: var(--muted); }
+ul.plain { margin: 0 0 14px; padding-left: 1.1em; max-width: 40em; }
+ul.plain li { margin: 6px 0; }
+.wide { margin: 18px 0 8px; }
+.wide img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
+.wide.chart a { display: block; cursor: zoom-in; }
+table { border-collapse: collapse; font-family: var(--sans); font-size: 0.92rem; margin: 8px 0 16px; }
+th, td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); }
+td.num, th.num { text-align: right; }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+.takeaway { border-left: 4px solid var(--head); padding: 10px 0 10px 16px; background: #f8f1ee; max-width: 40em; }
+.takeaway b { font-family: var(--sans); color: var(--head); }
+.note { border-left: 4px solid var(--b0); padding: 8px 0 8px 16px; background: #f6f5f2; max-width: 40em; font-size: 0.95em; }
+.note b { font-family: var(--sans); }
+.terminus { max-width: none; margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--rule); font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- Chart pop-out: a click opens the chart over the page, a click or Esc closes it ---------- */
+#zoom { position: fixed; inset: 0; z-index: 50; background: rgba(20, 24, 32, 0.82); display: none; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out; }
+#zoom.on { display: flex; }
+#zoom img { max-width: 100%; max-height: 100%; background: #fff; border-radius: 4px; box-shadow: 0 6px 30px rgba(0,0,0,0.5); }
+#zoom .close { position: absolute; top: 14px; right: 18px; font-family: var(--sans); font-weight: 600; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.5); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 900px) {
+  .opening { grid-template-columns: 1fr; gap: 28px; padding-top: 32px; }
+  .opening h1 { font-size: 2.4rem; }
+  .lead { max-width: 520px; }
+  .line-inner { margin-left: 0; }
+}
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .opening, .line { padding-left: 16px; padding-right: 16px; }
+  .line-inner { padding-left: 36px; }
+  .line-inner::before { left: 0; width: 18px; background-size: 18px 90px; }
+  h2::before { left: -30px; }
+  h3::before { left: -28px; }
+  table { font-size: 0.85rem; }
+  th, td { padding-right: 10px; }
+}
+
+/* ---------- PDF and printing ---------- */
+@page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+@media print {
+  #zoom { display: none !important; }
+  body { font-size: 10pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: var(--ink); text-decoration: none; }
+  .opening { grid-template-columns: minmax(0, 1fr) 78mm; gap: 8mm; padding: 0 0 4mm; max-width: none; }
+  .opening h1 { font-size: 24pt; margin-bottom: 1mm; }
+  .subtitle { font-size: 12pt; margin-bottom: 3mm; }
+  .standfirst { font-size: 11.5pt; margin-bottom: 3mm; }
+  .web-link { display: none; }
+  .line { padding: 0; max-width: none; }
+  .line-inner { max-width: none; margin-left: 0; }
+  section { margin-top: 2.5mm; }
+  p, ul.plain li { orphans: 3; widows: 3; }
+  p { margin-bottom: 2mm; }
+  h2 { font-size: 15pt; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin-top: 4mm; break-after: avoid; }
+  .figure-line { break-inside: avoid; }
+  .figure-line b { font-size: 17pt; }
+  .figure-line > span { font-size: 9pt; }
+  .wide { margin: 2mm 0 2mm; break-inside: avoid; }
+  .wide img { max-height: 62mm; width: auto; max-width: 100%; }
+  .wide.chart img { max-height: 56mm; }
+  .wide.shot.web-only { display: none; }
+  figcaption { font-size: 8pt; margin-top: 1mm; }
+  .takeaway, .note { padding: 2mm 0 2mm 4mm; }
+  table { break-inside: avoid; font-size: 8pt; margin: 1mm 0 2mm; }
+  table.list { break-inside: auto; }
+  tr { break-inside: avoid; }
+  tr:first-child { break-after: avoid; }
+  .table-wrap { overflow: visible; }
+  th, td { padding: 0.6mm 4mm 0.6mm 0; }
+  ul.plain li { margin: 1mm 0; }
+  .terminus { margin-top: 1.5mm; padding-top: 1mm; font-size: 7.5pt; line-height: 1.25; }
+  .links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--muted); }
+}
+</style>
+</head>
+<body>
+
+<header class="opening">
+  <div>
+    <h1>KL Price Skyline</h1>
+    <p class="subtitle">High-rise sales across Kuala Lumpur in 3D, 2021 to 2026</p>
+    <p class="standfirst">What does RM1m buy in Kuala Lumpur, and are prices rising? 17,556 condominium and serviced apartment sales were placed on the buildings they were sold in and drawn in 3D. Like for like, prices barely moved in five years. The building itself, not the walk to the nearest station, sets the price. And RM1m buys about 70% more space in Mont Kiara than around the Twin Towers.</p>
+    <p class="byline">Lik Ren Tai, December 2026</p>
+    <ul class="links">
+      <li><a href="pricemap.html">Open the 3D map</a></li>
+      <li class="web-link"><a href="case-study.pdf">Download this case study as a PDF</a></li>
+    </ul>
+  </div>
+  <figure class="lead">
+    <img src="images/cs_lead.jpg" width="1280" height="720" alt="Central Kuala Lumpur in 3D, looking north. Grey buildings cover the city, with thin coloured rail lines between them. Labelled towers: Merdeka 118, the Petronas Twin Towers and The Exchange 106. Around the Twin Towers, Ampang Hilir and Bukit Bintang many buildings are coloured gold, orange and dark red, the developments whose median sale price is RM1m or more; KL Sentral and Kenny Hills and Bukit Tunku are labelled further west">
+    <figcaption>The map at real heights, looking north. Coloured buildings had sales recorded between 2021 and 2026: gold RM1m to 1.5m, orange RM1.5m to 2m, dark red RM2m or more (the band of each development's median price); grey ones had none matched.</figcaption>
+  </figure>
+</header>
+
+<main class="line">
+<div class="line-inner">
+
+<section>
+  <h2>The question</h2>
+  <p>Buying a condominium in Kuala Lumpur means weighing a few questions that listings rarely answer with numbers. Are prices going up? Is a home next to a station worth more? Is a view of the Twin Towers worth paying for? And how far does a budget go in different parts of the city?</p>
+  <p>Foreign buyers have one more constraint. Under the Malaysia My Second Home (MM2H) rules as at December 2026, a foreigner may not buy a home in Kuala Lumpur below RM1m, whatever their MM2H tier. The Gold tier requires a purchase of RM1m or more, and the Platinum tier RM2m (RM1.5m if paid from the withdrawn deposit). That is why the map colours every development by four price bands: below RM1m, RM1m to 1.5m, RM1.5m to 2m, and RM2m or more.</p>
+  <p>The project uses only open data: every recorded high-rise sale in Kuala Lumpur from January 2021 to September 2026, published by the National Property Information Centre (NAPIC), matched to building outlines from OpenStreetMap.</p>
+</section>
+
+<section>
+  <h2>What we found</h2>
+
+  <h3 class="blue">1. Like-for-like prices barely moved</h3>
+  <div class="figure-line"><b><span class="c-blue">+2.7%</span></b><span>change in price per sq ft from 2021 to 2026 for the same buildings within 2 km of the Twin Towers; across all of KL, the same developments stayed within 1% of 2021 in every year</span></div>
+  <p>Comparing each building only with itself removes the effect of which buildings happened to sell in a given year. Near the Twin Towers, the same buildings were never more than about 5% above their 2021 level (+4.8% in 2024, with a 95% range of -4.6% to +15.2%). Across Kuala Lumpur as a whole, the same developments moved by less than 1% in any year. These figures are before inflation, so in real terms prices fell slightly.</p>
+
+  <h3 class="b2">2. Headline jumps come from which buildings sold</h3>
+  <div class="figure-line"><b><span class="c-raw">+25%</span><span class="and"> against </span><span class="c-blue">+4.8%</span></b><span>the 2024 median of all sales within 2 km of the Twin Towers, against the same buildings</span></div>
+  <p>The median of all sales near the Twin Towers jumped 25% in 2024 and then fell to 16.5% below 2021 by 2026. Those swings say more about the mix of sales than about prices. In 2024 one new tower, Agile Bukit Bintang, made up 28% of all sales within 2 km: 263 sales at a median of RM1,883 per sq ft, most of them probably from the developer. Without it, the 2024 median would have been up 12% rather than 25%, so this one tower made half the jump. Most of the rest also came from which buildings sold, since the same buildings rose only 4.8% that year.</p>
+  <figure class="wide chart">
+    <a href="images/cs_prices.png" title="Enlarge the chart"><img src="images/cs_prices.png" width="1680" height="615" alt="Two charts. Left: change in price per sq ft since 2021. The median of all sales within 2 km of the Twin Towers (gold) goes from 0 to -1.7%, +5.4%, +25% in 2024, +1.5% and -16.5% in 2026. The same buildings (blue, with a shaded 95% range) stay between +1.3% and +4.8%. All of Kuala Lumpur, same developments (grey dashed) stays within 1% of zero. Right: the median price per sq ft of all sales within 2 km, from RM1,326 in 2021 to RM1,658 in 2024 and RM1,108 in 2026, with a dotted line without Agile Bukit Bintang that peaks lower at about RM1,490 in 2024. Labels show 263 Agile sales in 2024, 33 in 2025 and 4 in 2026"></a>
+    <figcaption>Left: price per sq ft since 2021, the same index as on the map. Right: the median of all sales within 2 km of the Twin Towers, with and without Agile Bukit Bintang. <span class="web-link">Click a chart to enlarge it; click again or press Esc to close.</span></figcaption>
+  </figure>
+  <p class="takeaway"><b>For a reader.</b> A headline such as "KLCC prices up 25%" built on a median of all sales can mostly reflect a new tower being handed over. Comparing the same buildings over time is the fairer measure, and by that measure prices from 2021 to 2026 were close to flat.</p>
+
+  <h3 class="b3">3. The building sets the price</h3>
+  <div class="figure-line b3"><b>+63%</b><span>higher price per sq ft for a development whose tallest building is 100 m taller, like for like (95% range +50% to +77%)</span></div>
+  <p>Within the same mukim (sub-district), three features of the building itself stand out. A development with a tallest building 100 m taller sells about 63% higher per sq ft; taller towers in Kuala Lumpur are mostly newer and more upmarket. A serviced apartment sells about 23% higher than a condominium (95% range +12% to +35%). Near the Twin Towers, developments with a view of the towers from their upper floors sell about 31% higher (95% range +11% to +54%), after allowing for distance and serviced apartments.</p>
+  <p>That last figure is as much about prestige as about the view. The newer luxury towers are the ones tall enough to see the Twin Towers, and 62 of the 127 developments near KLCC do from some floor. Inside a single building, floors with a view sold only about 2% higher, a difference too small to separate from chance; NAPIC does not record which way a unit faces. Height can also take a view away: Four Seasons Place, 343 m tall, stands about 270 m east of the Twin Towers and blocks the view from The Troika on every floor.</p>
+
+  <h3 class="b0">4. Being near rail adds nothing clear</h3>
+  <div class="figure-line"><b>+3.4%</b><span>change in price per sq ft for a 10-minute longer walk to the nearest rail station, like for like (95% range -1.6% to +8.7%): no clear effect</span></div>
+  <p>Developments within five minutes' walk of a station sold for a median of RM1,174 per sq ft, against RM648 for those more than 20 minutes away. But the close ones are mostly in the city centre and in taller, newer towers: 84% of the sites within five minutes lie in the Kuala Lumpur Town Centre mukim, against 2% of those beyond 20 minutes. Comparing like with like, the walk adds nothing clear. Mont Kiara shows why: it is the second-largest area for RM1m+ sales, yet its condominiums are about 40 to 65 minutes' walk from the nearest station.</p>
+  <figure class="wide chart">
+    <a href="images/cs_building.png" title="Enlarge the chart"><img src="images/cs_building.png" width="1680" height="585" alt="Two charts. Left: bars of the median price per sq ft by walk to the nearest rail station: up to 5 minutes RM1,174 (55 sites), 5 to 10 RM968 (136), 10 to 15 RM588 (77), 15 to 20 RM698 (67), over 20 RM648 (199). Right: like-for-like effects on price per sq ft with 95% ranges: 10 minutes further from rail +3.4% (range crossing zero), serviced apartment rather than condominium +22.8%, tallest building 100 m taller +63.3%"></a>
+    <figcaption>Left: sales-weighted median price per sq ft of developments with 5 or more sales, by walk to the nearest LRT, MRT, monorail or KTM station. Right: the same 534 developments compared like for like (same mukim, serviced apartment or not, building height, weighted by sales).</figcaption>
+  </figure>
+
+  <h3 class="b1">5. The RM1m+ market sits in a few places</h3>
+  <div class="figure-line b3"><b>92%</b><span>of the placed sales of RM1m or more fell within ten areas of 1.5 km, led by KLCC, Mont Kiara, Desa ParkCity and Bangsar South</span></div>
+  <p>Of the 26,353 high-rise sales in Kuala Lumpur, 30% were at RM1m or more. The other 70% fall below the city's minimum for foreign buyers. The RM1m+ sales are concentrated: 2,269 around KLCC, 1,266 in Mont Kiara, 627 in Desa ParkCity and 596 in Bangsar South and Seputeh, then Damansara Heights, the south of Bukit Bintang, Ampang Hilir, Bukit Jalil, Kenny Hills and Bukit Tunku, and KL Sentral. On the map these areas stand out in colour as soon as the view pulls back from the Twin Towers.</p>
+
+  <h3 class="b1">6. RM1m buys very different homes</h3>
+  <div class="figure-line"><b><span class="c-b1">926</span><span class="and"> against </span><span class="c-b1">1,561 sq ft</span></b><span>median size of homes sold for RM0.9m to 1.1m around KLCC and in Mont Kiara</span></div>
+  <p>Looking only at homes that sold for about RM1m, the median size was 926 sq ft around KLCC and 861 sq ft in the south of Bukit Bintang. In Mont Kiara it was 1,561 sq ft, about 70% more, and in Damansara Heights 1,453 sq ft. Desa ParkCity, Bangsar South and Bukit Jalil sit in between at about 1,160 to 1,210 sq ft. For the same budget, the choice is between a smaller home at the centre, near the Twin Towers and the rail lines, and a much larger one further out.</p>
+  <figure class="wide chart">
+    <a href="images/cs_rm1m.png" title="Enlarge the chart"><img src="images/cs_rm1m.png" width="1680" height="645" alt="Two bar charts for ten areas. Left: sales of RM1m or more from 2021 to 2026: KLCC 2,269, Mont Kiara 1,266, Desa ParkCity 627, Bangsar South 596, Damansara Heights 283, Bukit Bintang 278, Ampang Hilir 253, Bukit Jalil 152, Kenny Hills and Bukit Tunku 108, KL Sentral 101. Right: median size of homes sold for RM0.9m to 1.1m: KLCC 926 sq ft, Mont Kiara 1,561, Desa ParkCity 1,163, Bangsar South 1,206, Damansara Heights 1,453, Bukit Bintang 861, Ampang Hilir 1,023, Bukit Jalil 1,200, Kenny Hills and Bukit Tunku 1,302, KL Sentral 1,119"></a>
+    <figcaption>Ten areas of 1.5 km, each centred where RM1m+ sales are densest. Left: sales of RM1m or more. Right: median size of the homes that sold for RM0.9m to 1.1m (number of such sales in brackets).</figcaption>
+  </figure>
+  <p class="takeaway"><b>The takeaway.</b> From 2021 to 2026, Kuala Lumpur's high-rise prices were close to flat once each building is compared with itself; the jumps in headline medians came largely from which buildings sold, such as a new tower being handed over. What sets a price is the building, its height, its type and its outlook, far more than the walk to a station. For a buyer at the RM1m minimum, the real decision is between space and the centre: about 900 sq ft near the Twin Towers, or about 1,550 sq ft in Mont Kiara.</p>
+  <p class="note"><b>MM2H rules</b> are as at December 2026 (iProperty, IMI Daily, Asia Lifestyle Magazine), including the 8% stamp duty on transfers to foreign buyers from 1 January 2026, and they change; check the official MM2H site. Nothing here is financial or legal advice.</p>
+</section>
+
+<section>
+  <h2>The map</h2>
+  <p>The page opens at the Petronas Twin Towers, north up, and the rest of Kuala Lumpur is reached by dragging the map. Priced developments and the tallest towers are always drawn; the other 162,601 buildings of the city load in 3 km tiles as the view comes near them. Thin lines in the official colours trace the 11 rail lines, with a dot at each of the 115 stations, and a compass marks west, where the hot afternoon sun comes from.</p>
+  <ul class="plain">
+    <li><b>Real heights or a price skyline.</b> A button morphs the city between buildings at their real heights and a skyline where each priced building rises by its price per sq ft (100 m for every RM667). Merdeka 118, The Exchange 106 and the Twin Towers keep their real heights for scale.</li>
+    <li><b>Three colourings.</b> By price band (the default), by price per sq ft, or each development against its own median, year by year.</li>
+    <li><b>A year slider.</b> Drag or play through 2021 to 2026.</li>
+    <li><b>Each development.</b> A click shows its median price and band, price per sq ft, typical size, the split of its sales across the four bands, its yearly prices, the walk to the nearest station with the route drawn on the map, the height of its tallest building and where that height comes from, and, near KLCC, from which floor the Twin Towers can be seen. A development's first year of sales is marked when it was probably mostly sales from the developer.</li>
+  </ul>
+  <figure class="wide shot">
+    <img src="images/cs_sky.jpg" width="1280" height="720" alt="The same view of central Kuala Lumpur in the price skyline mode: the ordinary buildings are flat, and the priced developments rise by their price per sq ft, so the dark red and orange towers around the Twin Towers, Ampang Hilir and Bukit Bintang now stand taller than the gold ones around KL Sentral; Merdeka 118, the Twin Towers and The Exchange 106 stay grey at their real heights">
+    <figcaption>The price skyline: each priced building rises by its median price per sq ft; the three tallest towers keep their real heights for scale.</figcaption>
+  </figure>
+  <figure class="wide shot web-only">
+    <img src="images/cs_page.jpg" width="1280" height="720" alt="The map page around the Twin Towers with Pavilion Ceylon Hill selected in blue. The panel on the left shows its median price of RM1.77m in the RM1.5m to 2m band, RM1,658 per sq ft, a typical size of 1,163 sq ft, a 9.2-minute walk to Bukit Bintang MRT, a tallest building of 210 m, first sales in 2022 probably mostly from the developer, a Twin Towers view from floor 13 up, the split of its sales across the price bands and a small chart of its yearly prices. Labels name the surrounding developments">
+    <figcaption>Pavilion Ceylon Hill selected: its walking route to Bukit Bintang MRT is dashed on the map, and its details are in the panel.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <h2>The data</h2>
+  <p class="note"><b>What a sale is.</b> Each sale is a recorded transfer, from a developer or between owners: the file does not say which. Its month is when the transfer was recorded, not when the buyer signed. A developer's sales are usually transferred in a batch once the building has its strata titles, often a year or more after signing, so the newest developments appear late. As a rough rule, a development's first year of sales is marked as probably mostly from the developer when it came after 2021 with 10 or more sales: 21 developments and 698 sales.</p>
+  <div class="table-wrap"><table class="list">
+    <tr><th>What</th><th>Source</th><th>Used for</th></tr>
+    <tr><td>Residential sales, January 2021 to September 2026</td><td>NAPIC Open Transaction Data (JPPH, Valuation and Property Services Department)</td><td>Prices, sizes, floors, the four bands and the yearly comparisons</td></tr>
+    <tr><td>Buildings, residential compounds, names, levels and heights</td><td>OpenStreetMap</td><td>Placing each scheme on its buildings, and the 3D city</td></tr>
+    <tr><td>Building heights and floor counts</td><td>Overture Maps Foundation</td><td>Heights where OpenStreetMap has none</td></tr>
+    <tr><td>Rail stations, entrances, lines and their colours; streets and footpaths</td><td>OpenStreetMap (via osmnx and Overpass)</td><td>The walk to rail and the map's rail lines</td></tr>
+    <tr><td>Parks, water, main roads, the boundary of the Federal Territory</td><td>OpenStreetMap</td><td>The map</td></tr>
+    <tr><td>Place search</td><td>Nominatim (OpenStreetMap)</td><td>Placing schemes whose name is not on a building</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Ten notebooks</h2>
+  <div class="table-wrap"><table class="list">
+    <tr><th>Notebook</th><th>What it does</th></tr>
+    <tr><td>00feasibilitycheck</td><td>Reads the NAPIC files, checks what they hold, and tests the idea on the area around KLCC.</td></tr>
+    <tr><td>01buildingsandprices</td><td>Places the schemes within 2 km of the Twin Towers on their buildings, checked by hand, with heights and prices per year.</td></tr>
+    <tr><td>02walktorail</td><td>The walk from each KLCC development to the nearest station or station entrance.</td></tr>
+    <tr><td>03viewcheck</td><td>From which floor each KLCC development can see the Twin Towers, and what a view is worth.</td></tr>
+    <tr><td>04timeandwebdata</td><td>The first price index for KLCC, comparing each building with itself.</td></tr>
+    <tr><td>05kldownloads</td><td>Downloads OpenStreetMap for all of Kuala Lumpur in 3 km tiles, the rail lines and Overture heights.</td></tr>
+    <tr><td>06klschemes</td><td>Places every high-rise scheme in KL on its buildings, fills in heights, and works out prices, bands, years, the developer flag and the RM1m+ areas.</td></tr>
+    <tr><td>07klwalk</td><td>Joins the walking networks of all of KL and measures the walk from every development to rail.</td></tr>
+    <tr><td>08klwebdata</td><td>Writes the files for the map and the price index.</td></tr>
+    <tr><td>09casestudy</td><td>Draws the charts in this case study.</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>Problems in the data, and how they were handled</h2>
+  <ul class="plain">
+    <li><b>Names, not addresses.</b> NAPIC gives a scheme name and a mukim but no address or coordinates. Schemes were matched to OpenStreetMap buildings and residential compounds by name (cleaned of words such as Residensi, Kondominium or Service Apartment, with numbers required to match), then by place search, with lists of known aliases and of wrong places. 700 of the 1,127 schemes were placed: 67% of the sales and 82% of the RM1m+ sales.</li>
+    <li><b>Houses and stations caught in compounds.</b> Linking every building inside a named compound would also have pulled in houses, stations, schools and places of worship, so those are left out.</li>
+    <li><b>Missing heights.</b> Where OpenStreetMap and Overture have no height, the highest floor sold in NAPIC gives a lower bound (1,152 priced buildings); a few towers come from listing pages; 30 large priced buildings still have a guessed height. The map says where each height comes from.</li>
+    <li><b>Developer or owner.</b> The file mixes both; the first-year flag is a rough rule and some older buildings also meet it.</li>
+    <li><b>Thin recent years.</b> 2025 and 2026 have fewer sales because transfers are recorded late.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Limits</h2>
+  <p>These are recorded transfers only: no asking prices, rents, new launches or units still under construction, and no unit numbers or facings, so views and sun can only be judged building by building. About a third of the sales could not be placed on a building, mostly small schemes or schemes with generic names; the largest RM1m+ gaps include 22 Mont Kiara, Pantai Estet, Duta Kiara and Park 2 at Pavilion Bukit Jalil. Building heights are partly estimated, and buildings are drawn as solid blocks of their full height. The like-for-like comparisons control for a few features only; newer, taller and more upmarket towers go together, and the data cannot separate them fully. The walk to rail is along mapped streets and footpaths, which may miss shortcuts through buildings and malls.</p>
+</section>
+
+<section>
+  <h2>Updates</h2>
+  <p>The sales run to September 2026. Some of Kuala Lumpur's newest developments are not in the data yet, because their sales appear only once the transfers are recorded. The map will be refreshed from time to time with newer NAPIC data, and this page will say when.</p>
+</section>
+
+<section>
+  <h2>Where this could be useful</h2>
+  <ul class="plain">
+    <li><b>Buyers:</b> a quick view of where each price band sits, what a budget buys where, and how a development's prices have moved against themselves.</li>
+    <li><b>Reading property news:</b> a reminder to ask whether a price rise compares the same buildings or just a different mix of sales.</li>
+    <li><b>Agents and analysts:</b> with listing, rent or launch data added to the same buildings, the map could show asking against selling prices, yields and the pipeline of new towers.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>About</h2>
+  <p>Lik Ren Tai applies data science in two fields: environmental science and railway systems. This project was built with Python (pandas, GeoPandas, osmnx, NetworkX, SciPy, statsmodels, matplotlib) and deck.gl for the 3D map.</p>
+  <p class="terminus">Sales: National Property Information Centre (NAPIC), Valuation and Property Services Department (JPPH), Ministry of Finance Malaysia, Open Transaction Data. Buildings, rail, streets, parks and boundaries: OpenStreetMap contributors (ODbL), via Overpass and Nominatim. Heights: Overture Maps Foundation. MM2H rules: iProperty, IMI Daily, Asia Lifestyle Magazine (December 2026). This is an independent project, not affiliated with or endorsed by any of the sources, and not financial or legal advice.</p>
+</section>
+
+</div>
+</main>
+<div id="zoom" role="dialog" aria-label="Enlarged chart"><button class="close" type="button">Close</button><img alt=""></div>
+<script>
+(function () {
+  const box = document.getElementById("zoom");
+  const big = box.querySelector("img");
+  function close() { box.classList.remove("on"); big.removeAttribute("src"); }
+  document.querySelectorAll(".wide.chart a").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      big.src = a.getAttribute("href");
+      big.alt = a.querySelector("img").alt;
+      box.classList.add("on");
+    });
+  });
+  box.addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+})();
+</script>
+</body>
+</html>

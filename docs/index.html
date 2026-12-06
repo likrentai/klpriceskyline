@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KL Price Skyline</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://unpkg.com/deck.gl@9.4.1/dist.min.js"></script>
+<style>
+  :root { --ink: #1d2733; --muted: #5b6876; --line: #d5dbe2; --accent: #1b64be; --sel: #1b64be; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #d3d9df; font-family: "Segoe UI", system-ui, Helvetica, Arial, sans-serif; color: var(--ink); }
+  #map { position: absolute; inset: 0; }
+  #panel { position: absolute; top: 12px; left: 12px; width: 350px; max-height: calc(100% - 24px); overflow-y: auto; z-index: 3;
+           background: rgba(255, 255, 255, 0.96); border-radius: 10px; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.18); padding: 14px 16px; box-sizing: border-box; }
+  #panel::-webkit-scrollbar { width: 6px; } #panel::-webkit-scrollbar-thumb { background: #c3cbd3; border-radius: 3px; }
+  h1 { font-size: 19px; margin: 0 0 3px; line-height: 1.2; }
+  h2 { font-size: 13.5px; margin: 0 0 5px; }
+  .tagline { font-size: 13.5px; font-weight: 600; color: #3b4652; margin-bottom: 6px; line-height: 1.3; }
+  .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; line-height: 1.4; }
+  .links { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .row.fill button { flex: 1; }
+  button { font: inherit; font-size: 12.5px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; color: var(--ink); }
+  button.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  #yearLabel { font-size: 22px; font-weight: 600; letter-spacing: 0.2px; }
+  #yearNote { font-size: 12px; color: var(--muted); min-height: 16px; }
+  #slider { width: 100%; margin: 2px 0 0; }
+  .ticks { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); padding: 0 2px; }
+  .small { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .box { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 9px; }
+  .legend { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--muted); margin: 3px 0; }
+  .legend b { color: var(--ink); font-weight: 600; }
+  .ramp { width: 150px; height: 10px; border-radius: 3px; flex: none; }
+  .rampLabels { display: flex; justify-content: space-between; width: 150px; font-size: 10.5px; color: var(--muted); }
+  .swatch { width: 14px; height: 10px; border-radius: 2px; display: inline-block; flex: none; border: 1px solid rgba(0,0,0,0.12); }
+  .rails { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 10px; margin-top: 4px; }
+  .rails span.l { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+  .rails div { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #chart { width: 100%; height: 150px; display: block; }
+  #chart text, #siteYears text { font-size: 10px; fill: var(--muted); font-family: inherit; }
+  #siteBox { display: none; }
+  #siteName { font-size: 16px; font-weight: 600; margin: 0; padding-right: 20px; }
+  #siteKind { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  #sitePrice { font-size: 22px; font-weight: 600; }
+  #sitePriceNote { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  table.kv { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.kv td { padding: 2px 0; vertical-align: top; }
+  table.kv td:first-child { color: var(--muted); width: 112px; }
+  table.areas { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.areas td, table.areas th { padding: 1.5px 0; text-align: right; }
+  table.areas th { font-weight: 500; color: var(--muted); font-size: 10.5px; }
+  table.areas td:first-child, table.areas th:first-child { text-align: left; }
+  .bandbar { display: flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 2px; margin: 4px 0 3px; }
+  .bandbar span { display: block; height: 100%; }
+  .bandkey { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 11px; color: var(--muted); }
+  #siteYears { width: 100%; height: 86px; display: block; margin-top: 4px; }
+  .close { position: absolute; right: 0; top: -2px; border: none; background: none; font-size: 18px; line-height: 1; padding: 0 2px; color: var(--muted); }
+  #compass { position: absolute; top: 14px; right: 14px; width: 74px; height: 74px; z-index: 3; cursor: pointer; }
+  #compass svg { width: 100%; height: 100%; filter: drop-shadow(0 1px 4px rgba(0,0,0,0.25)); }
+  #compass text { font-family: "Segoe UI", system-ui, Arial, sans-serif; font-weight: 700; }
+  #sunNote { position: absolute; top: 92px; right: 10px; z-index: 3; font-size: 10.5px; color: var(--muted); text-align: center; line-height: 1.3; background: rgba(255,255,255,0.85); border-radius: 4px; padding: 1px 6px; }
+  #status { position: absolute; bottom: 10px; right: 12px; z-index: 3; font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.85); border-radius: 4px; padding: 2px 7px; }
+  #labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+  .lab { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12.5px; font-weight: 600; color: #1d2733; background: #fff;
+         border: 1px solid #c3cbd3; border-radius: 4px; padding: 1px 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.18); display: none; }
+  .lab.site { pointer-events: auto; cursor: pointer; border-left-width: 4px; }
+  .lab.sel { font-size: 14px; color: #0e3d7e; border-color: var(--sel); border-width: 2px; }
+  .lab.land { font-size: 13px; background: #1d2733; color: #fff; border-color: #1d2733; }
+  .lab.st { font-size: 11px; font-weight: 500; padding: 0 5px; color: #3b4652; }
+  .lab.area { font-size: 13px; font-weight: 700; color: #7a2a12; background: rgba(255,255,255,0.88); border-color: #e3b9a5; }
+  .lab.circ { font-size: 11.5px; font-weight: 500; color: var(--muted); background: rgba(255,255,255,0.85); box-shadow: none; }
+  .tip { font-family: "Segoe UI", system-ui, Helvetica, Arial, sans-serif; font-size: 12px; line-height: 1.4; }
+  @media (max-width: 640px) {
+    #panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 46%; border-radius: 10px 10px 0 0; }
+    #status { bottom: auto; top: 120px; }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div id="labels"></div>
+<div id="compass" title="North. Click to turn the map north up">
+  <svg viewBox="-40 -40 80 80">
+    <circle r="37" fill="rgba(255,255,255,0.94)" stroke="#d5dbe2"/>
+    <g id="rose">
+      <path d="M0,-27 L7,0 L0,-4 L-7,0 Z" fill="#b3382c"/>
+      <path d="M0,27 L7,0 L0,4 L-7,0 Z" fill="#9aa3ad"/>
+      <text x="0" y="-29" text-anchor="middle" font-size="10" fill="#b3382c">N</text>
+      <text x="31" y="4" text-anchor="middle" font-size="9" fill="#5b6876">E</text>
+      <text x="0" y="36" text-anchor="middle" font-size="9" fill="#5b6876">S</text>
+      <text x="-31" y="4" text-anchor="middle" font-size="9" fill="#d07a1f">W</text>
+    </g>
+  </svg>
+</div>
+<div id="sunNote">W: afternoon sun</div>
+<div id="status"></div>
+
+<div id="panel">
+  <h1>KL Price Skyline</h1>
+  <div class="tagline">High-rise sales across Kuala Lumpur in 3D, 2021 to 2026</div>
+  <div class="sub">Condominium and serviced apartment sales, each on the building it was sold in. The map opens at the Twin Towers: drag to move to other parts of KL, right-drag (or two fingers) to turn and tilt.</div>
+  <div class="links"><a href="case-study.html">Case study</a></div>
+
+  <div class="row fill">
+    <button id="modeReal" class="on" title="Buildings at their real heights">Real heights</button>
+    <button id="modeSky" title="Height of each priced building = its price per sq ft">Price skyline</button>
+  </div>
+  <div class="row fill">
+    <button id="colBand" class="on" title="Band of the development's median sale price">Price band</button>
+    <button id="colPsf" title="Median price per sq ft">Per sq ft</button>
+    <button id="colOwn" title="The year's median against the development's own median over all years">Against itself</button>
+  </div>
+
+  <div class="box">
+    <div class="row" style="justify-content: space-between; margin-top: 0">
+      <span id="yearLabel">2021 to 2026</span>
+      <span><button id="allBtn" class="on">All years</button> <button id="playBtn">Play</button></span>
+    </div>
+    <input id="slider" type="range" min="2021" max="2026" step="1" value="2021">
+    <div class="ticks"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
+    <div id="yearNote"></div>
+  </div>
+
+  <div class="box" id="legendBox"></div>
+
+  <div class="box" id="siteBox" style="position: relative">
+    <button class="close" id="closeSite" title="Close">×</button>
+    <div id="siteName"></div>
+    <div id="siteKind"></div>
+    <div id="sitePrice"></div>
+    <div id="sitePriceNote"></div>
+    <table class="kv" id="siteTable"></table>
+    <div class="small" style="margin-top: 7px">Its sales by price</div>
+    <div class="bandbar" id="bandBar"></div>
+    <div class="bandkey" id="bandKey"></div>
+    <div class="small" style="margin-top: 7px">Median RM per sq ft each year (open dots: fewer than 3 sales)</div>
+    <svg id="siteYears"></svg>
+    <div class="small" id="devNote"></div>
+  </div>
+
+  <div class="box">
+    <h2>Where the RM1m+ sales are</h2>
+    <table class="areas" id="areaTable"></table>
+    <div class="small" style="margin-top: 4px">Sales of RM1m or more within 1.5 km of each place, and the median RM per sq ft of all sales there. Drag the map to visit them.</div>
+  </div>
+
+  <div class="box" id="indexBox">
+    <h2>Did prices rise?</h2>
+    <svg id="chart"></svg>
+    <div class="legend"><span class="swatch" style="background:#c08a3e"></span><span>within 2 km of the Twin Towers, median of all sales</span></div>
+    <div class="legend"><span class="swatch" style="background:#1b64be"></span><span>within 2 km, the same buildings year against year (95% range shaded)</span></div>
+    <div class="legend"><span class="swatch" style="background:#8a8f96"></span><span>all of KL, the same developments</span></div>
+    <div class="small" id="indexNote"></div>
+  </div>
+
+  <div class="box small">
+    <b style="color:var(--ink)">MM2H and price bands.</b> The four bands follow the Malaysia My Second Home property rules as at December 2026: Gold members must buy for RM1m or more and Platinum for RM2m (RM1.5m if paid from the withdrawn deposit), and in Kuala Lumpur a foreigner may not buy below RM1m whatever the tier. State consent is still needed. Rules change: check the official MM2H site. Not advice.
+  </div>
+
+  <div class="box small">
+    Each sale is a recorded transfer in the NAPIC open transaction data, from a developer or between owners: the file does not say which. It gives floor and size, no unit number or facing. A developer's sales are recorded in a batch once the building has its titles, so a first year of 10 or more sales after 2021 is marked as probably mostly from the developer (a rough rule). 700 of KL's 1,127 high-rise schemes could be placed on their buildings: 67% of the sales and 82% of the RM1m+ sales. One development can be several buildings; all take its price. 2025 and 2026 are still filling in. Heights from OpenStreetMap, Overture Maps, listing pages and the highest floor sold; marked as guessed where none was found. Other buildings appear as you get closer.
+    <br>Sources: NAPIC Open Transaction Data (JPPH), OpenStreetMap contributors (ODbL), Overture Maps.
+  </div>
+</div>
+
+<script>
+// ======================================================================
+// SETTINGS
+// ======================================================================
+const DATA_DIR = "data/kl/";
+const TOWERS_LL = [101.71175, 3.15796];
+const START_VIEW = { longitude: 101.7117, latitude: 3.1495, zoom: 14.6, pitch: 55, bearing: 0, maxPitch: 75, minZoom: 10.5, maxZoom: 18.5 };   // VISUAL
+const TILE_ZOOM = 13.6;                    // <- ordinary buildings are loaded from this zoom in
+const TILE_RADIUS_M = 6500;                // <- and only for tiles this close to the centre of the view
+const TILE_CACHE = 24;                     // tiles kept in memory
+const SKY_M_PER_PSF = 0.15;                // <- price skyline: metres per RM per sq ft (RM3,000 psf = 450 m, about the Twin Towers)
+const SKY_MIN_AREA_M2 = 250;               // <- only buildings of a development this big rise in the skyline
+const SKY_FLAT_M = 1.5;                    // <- other buildings in the skyline view
+const LANDMARK_M = 400;                    // <- towers this tall keep their real height in the skyline view (for scale)
+const MORPH_MS = 1600, YEAR_MS = 900, PLAY_STEP_MS = 1700;
+const MIN_SALES_YEAR = 3;                  // <- fewer sales than this in a year: drawn faintly
+const PSF_MIN = 300, PSF_MAX = 2400;       // <- colour ramp, RM per sq ft
+const OWN_RANGE = 20;                      // <- "against itself": colour saturates at +/- this many %
+const ZOOM_STATIONS = 14.2, ZOOM_SITES = [14.4, 15.3, 16.2], ZOOM_AREAS = 14.4;   // label zooms: RM1.5m+, RM1m+, all developments; VISUAL
+const BACKGROUND = [211, 217, 223];
+const GROUND = [237, 234, 227];
+const ROAD = [255, 255, 255];
+const ROAD_WIDTH_M = [18, 12, 7];          // motorway/trunk, primary, secondary; VISUAL
+const PARK = [203, 222, 190];
+const WATER = [172, 203, 226];
+const CONTEXT_BUILDING = [216, 213, 207];
+const TALL_BUILDING = [196, 202, 210];
+const NO_SALE = [244, 240, 233];
+const SELECTED = [27, 100, 190];
+const BUILDING_MATERIAL = { ambient: 0.42, diffuse: 0.6, shininess: 12, specularColor: [50, 50, 50] };
+const BAND_NAMES = ["below RM1m", "RM1m to 1.5m", "RM1.5m to 2m", "RM2m+"];
+const BAND_COLOURS = ["#c9c4b8", "#f0b83c", "#e2702e", "#b02a2a"];   // below RM1m muted, RM1m+ warm and strong
+const PSF_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"];
+const OWN_RAMP = ["#1757ac", "#519ced", "#b6d5f8", "#e4e4e4", "#f6c0b0", "#e3735b", "#b3382c"];
+const DEV_COLOUR = "#e2702e";                // ring on the first year, probably mostly from the developer
+const EST_TEXT = { 0: "measured", 1: "from floor count", 2: "from listings", 3: "from the highest floor sold", 4: "guessed" };
+const LANDMARKS = [ { h: 678.9, name: "Merdeka 118" }, { h: 453.6, name: "The Exchange 106" } ];   // matched by height in skyline.json
+
+// ======================================================================
+// STATE AND HELPERS
+// ======================================================================
+let mode = "real", colourBy = "band", year = null, selected = null, playing = null, lastChange = "mode";
+let PRICED = [], SKY = [], SITES = [], ROUTES = {}, CTX = null, INDEX = null, AREAS = [], TILEIDX = [];
+const tileData = new Map(), tileLoading = new Set();
+let wantedTiles = [], currentView = START_VIEW;
+const $ = id => document.getElementById(id);
+const fmt = n => n == null ? "n/a" : Math.round(n).toLocaleString("en-GB");
+const money = n => n >= 1e6 ? `RM${(n / 1e6).toFixed(2).replace(/0$/, "")}m` : `RM${fmt(n / 1000)}k`;
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const pairs = f => { const p = []; for (let i = 0; i < f.length; i += 2) p.push([f[i], f[i + 1]]); return p; };
+const stationName = s => s ? s.replace(/^([A-Z]{2}\d+\s)+/, "") : s;
+function ramp(stops, t) {
+  t = Math.max(0, Math.min(1, t)) * (stops.length - 1);
+  const i = Math.min(Math.floor(t), stops.length - 2), f = t - i, a = hex(stops[i]), b = hex(stops[i + 1]);
+  return a.map((v, k) => Math.round(v + (b[k] - v) * f));
+}
+function area(poly) {                       // m2, flat-earth approximation
+  const k = 111320, c = Math.cos(poly[0][1] * Math.PI / 180);
+  let s = 0;
+  for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i + 1) % poly.length]; s += x1 * c * k * y2 * k - x2 * c * k * y1 * k; }
+  return Math.abs(s) / 2;
+}
+const centre = poly => [poly.reduce((a, p) => a + p[0], 0) / poly.length, poly.reduce((a, p) => a + p[1], 0) / poly.length];
+const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111320 * Math.cos(a[1] * Math.PI / 180), (a[1] - b[1]) * 110574);
+const rowToBuilding = r => { const poly = pairs(r[4]); return { h: r[0], est: r[1], site: r[2], towers: r[3] === 1, poly, area: area(poly) }; };
+
+// the site's numbers for the chosen year (or all years)
+function value(s) {
+  if (year === null) return { n: s.sales, psf: s.psf, own: 0, thin: false };
+  const y = s.years[year];
+  return y ? { n: y[0], psf: y[1], own: y[2], thin: y[0] < MIN_SALES_YEAR } : null;
+}
+function skyHeight(s) { const v = value(s); return v ? v.psf * SKY_M_PER_PSF : SKY_FLAT_M; }
+
+function elevPriced(b) {
+  if (mode === "real") return b.h;
+  if (b.area < SKY_MIN_AREA_M2) return SKY_FLAT_M;
+  return skyHeight(SITES[b.site]);
+}
+function elevOther(b) { return mode === "real" || b.landmark ? b.h : SKY_FLAT_M; }
+
+function siteColour(s) {
+  if (selected !== null && s.id === selected) return SELECTED;
+  const v = value(s);
+  if (!v) return NO_SALE;
+  let c;
+  if (colourBy === "band") c = hex(BAND_COLOURS[s.band]);
+  else if (colourBy === "own") c = year === null ? hex("#e4e4e4") : ramp(OWN_RAMP, 0.5 + v.own / (2 * OWN_RANGE));
+  else c = ramp(PSF_RAMP, (v.psf - PSF_MIN) / (PSF_MAX - PSF_MIN));
+  return [...c, v.thin ? 120 : 255];
+}
+
+// ======================================================================
+// TILES OF ORDINARY BUILDINGS (loaded as the view comes near them)
+// ======================================================================
+function updateTiles(vs) {
+  if (!TILEIDX.length) return;
+  const want = [];
+  if (vs.zoom >= TILE_ZOOM) {
+    const c = [vs.longitude, vs.latitude];
+    TILEIDX.forEach(t => {
+      const b = t.box, nearest = [Math.max(b[0], Math.min(c[0], b[2])), Math.max(b[1], Math.min(c[1], b[3]))];
+      if (metres(c, nearest) < TILE_RADIUS_M) want.push(t.tile);
+    });
+  }
+  const changed = want.join() !== wantedTiles.join();
+  wantedTiles = want;
+  want.forEach(name => {
+    if (tileData.has(name) || tileLoading.has(name)) return;
+    tileLoading.add(name); status();
+    fetch(`${DATA_DIR}tiles/${name}.json`).then(r => r.json()).then(rows => {
+      tileData.set(name, rows.map(rowToBuilding));
+      tileLoading.delete(name);
+      while (tileData.size > TILE_CACHE) {                   // forget the oldest tile not in view
+        const old = [...tileData.keys()].find(k => !wantedTiles.includes(k)); if (!old) break; tileData.delete(old);
+      }
+      status(); redraw();
+    }).catch(() => { tileLoading.delete(name); status(); });
+  });
+  if (changed) redraw();
+  status();
+}
+function status() {
+  const zoomedOut = currentView.zoom < TILE_ZOOM;
+  $("status").textContent = tileLoading.size ? `loading buildings (${tileLoading.size} area${tileLoading.size > 1 ? "s" : ""})...`
+    : zoomedOut ? "zoom in to see all buildings" : "";
+  $("status").style.display = $("status").textContent ? "block" : "none";
+}
+
+// ======================================================================
+// LAYERS
+// ======================================================================
+let ringPoly = null;
+const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+const trans = () => ({ getElevation: { duration: lastChange === "mode" ? MORPH_MS : YEAR_MS, easing: ease }, getFillColor: 500 });
+
+function layers() {
+  const L = [];
+  if (CTX) {
+    L.push(new deck.SolidPolygonLayer({ id: "ground", data: CTX.boundary, getPolygon: d => pairs(d), getFillColor: GROUND }));
+    L.push(new deck.SolidPolygonLayer({ id: "parks", data: CTX.parks, getPolygon: d => pairs(d), getFillColor: PARK }));
+    L.push(new deck.SolidPolygonLayer({ id: "water", data: CTX.water, getPolygon: d => pairs(d), getFillColor: WATER }));
+    L.push(new deck.PathLayer({ id: "rivers", data: CTX.rivers, getPath: d => pairs(d), getColor: WATER, getWidth: 10, widthUnits: "meters", widthMinPixels: 1 }));
+    L.push(new deck.PathLayer({ id: "roads", data: CTX.roads, getPath: d => pairs(d[1]), getColor: ROAD, getWidth: d => ROAD_WIDTH_M[d[0]],
+      widthUnits: "meters", widthMinPixels: 0.7, capRounded: true, jointRounded: true }));
+    L.push(new deck.PathLayer({ id: "boundary", data: CTX.boundary, getPath: d => pairs(d), getColor: [110, 120, 130], getWidth: 1.6, widthUnits: "pixels",
+      extensions: [new deck.PathStyleExtension({ dash: true })], getDashArray: [7, 5] }));
+    L.push(new deck.PathLayer({ id: "ringline", data: [ringPoly.concat([ringPoly[0]])], getPath: d => d, getColor: [120, 130, 140],
+      getWidth: 1.4, widthUnits: "pixels", extensions: [new deck.PathStyleExtension({ dash: true })], getDashArray: [5, 5] }));
+    // rail: white casing under each coloured line, then the line
+    L.push(new deck.PathLayer({ id: "railcase", data: CTX.rail.flatMap(r => r.paths), getPath: d => pairs(d), getColor: [255, 255, 255, 230],
+      getWidth: 5, widthUnits: "pixels", capRounded: true, jointRounded: true }));
+    L.push(new deck.PathLayer({ id: "rail", data: CTX.rail.flatMap(r => r.paths.map(p => ({ p, r }))), getPath: d => pairs(d.p), getColor: d => hex(d.r.colour),
+      getWidth: 2.6, widthUnits: "pixels", capRounded: true, jointRounded: true, pickable: true }));
+  }
+  if (selected !== null && ROUTES[selected]) {
+    L.push(new deck.PathLayer({ id: "route", data: ROUTES[selected], getPath: d => pairs(d), getColor: [29, 39, 51], getWidth: 4,
+      widthUnits: "pixels", capRounded: true, jointRounded: true, extensions: [new deck.PathStyleExtension({ dash: true })], getDashArray: [2, 1.6] }));
+  }
+  if (CTX) L.push(new deck.ScatterplotLayer({ id: "stations", data: CTX.stations, getPosition: d => [d.lon, d.lat], getRadius: 26, radiusUnits: "meters",
+    radiusMinPixels: 3, radiusMaxPixels: 9, getFillColor: [255, 255, 255], stroked: true, getLineColor: [40, 48, 58], lineWidthUnits: "pixels", getLineWidth: 1.6, pickable: true }));
+
+  // ordinary buildings, one layer per tile so a new tile does not rebuild the others
+  wantedTiles.forEach(name => {
+    const data = tileData.get(name); if (!data) return;
+    L.push(new deck.SolidPolygonLayer({ id: "tile-" + name, data, extruded: true, getPolygon: b => b.poly, getElevation: elevOther,
+      getFillColor: CONTEXT_BUILDING, material: BUILDING_MATERIAL, updateTriggers: { getElevation: [mode] }, transitions: { getElevation: trans().getElevation } }));
+  });
+  L.push(new deck.SolidPolygonLayer({ id: "skyline", data: SKY, extruded: true, pickable: true, getPolygon: b => b.poly, getElevation: elevOther,
+    getFillColor: b => b.landmark ? [182, 190, 200] : TALL_BUILDING, material: BUILDING_MATERIAL, updateTriggers: { getElevation: [mode] }, transitions: { getElevation: trans().getElevation } }));
+  L.push(new deck.SolidPolygonLayer({
+    id: "priced", data: PRICED, extruded: true, pickable: true, autoHighlight: true, highlightColor: [120, 190, 255, 160],
+    getPolygon: b => b.poly, getElevation: elevPriced, getFillColor: b => siteColour(SITES[b.site]), material: BUILDING_MATERIAL,
+    updateTriggers: { getElevation: [mode, year], getFillColor: [colourBy, year, selected] }, transitions: trans()
+  }));
+  return L;
+}
+
+const lighting = new deck.LightingEffect({
+  ambient: new deck.AmbientLight({ color: [255, 255, 255], intensity: 1.15 }),
+  key: new deck.DirectionalLight({ color: [255, 248, 236], intensity: 0.9, direction: [-3, -5, -2] }),
+  fill: new deck.DirectionalLight({ color: [220, 230, 255], intensity: 0.35, direction: [4, 3, -1] })
+});
+
+const TIP = { background: "#fff", color: "#1d2733", boxShadow: "0 1px 6px rgba(0,0,0,0.2)", borderRadius: "5px" };
+const map = new deck.Deck({
+  parent: $("map"), initialViewState: START_VIEW, controller: { inertia: 300 }, effects: [lighting],
+  parameters: { clearColor: BACKGROUND.map(v => v / 255).concat(1) },
+  layers: [],
+  onAfterRender: () => placeLabels(),
+  onViewStateChange: ({ viewState }) => {
+    $("rose").setAttribute("transform", `rotate(${-viewState.bearing})`);
+    currentView = viewState; clearTimeout(tileTimer); tileTimer = setTimeout(() => updateTiles(viewState), 250);
+  },
+  onClick: info => {
+    if (info.layer && info.layer.id === "priced" && info.object) select(info.object.site);
+    else if (!info.object) select(null);
+  },
+  getTooltip: ({ object, layer }) => {
+    if (!object || !layer) return null;
+    if (layer.id === "stations") return { html: `<div class="tip"><b>${object.en}</b><br>${object.kind} station</div>`, style: TIP };
+    if (layer.id === "rail") return { html: `<div class="tip"><b>${object.r.name}</b></div>`, style: TIP };
+    if (layer.id === "skyline") return { html: `<div class="tip"><b>${object.name || "Tall building"}</b><br>${fmt(object.h)} m${object.name ? "" : ", no condominium sales matched"}</div>`, style: TIP };
+    if (layer.id !== "priced") return null;
+    const s = SITES[object.site], v = value(s);
+    const line = (v ? `RM${fmt(v.psf)} per sq ft · ${v.n} sale${v.n === 1 ? "" : "s"}${year ? " in " + year : ""}` : `no sales recorded in ${year}`)
+      + (year !== null && year === s.dev ? "<br>first sales, probably mostly from the developer" : "");
+    return { html: `<div class="tip"><b>${s.name}</b><br>median ${money(s.price)} (${BAND_NAMES[s.band]})<br>${line}<br><span style="color:#5b6876">click for details</span></div>`, style: TIP };
+  }
+});
+let tileTimer = null;
+$("rose").setAttribute("transform", `rotate(${-START_VIEW.bearing})`);
+$("compass").onclick = () => {
+  map.setProps({ initialViewState: { ...currentView, bearing: 0, transitionDuration: 800, transitionInterpolator: new deck.LinearInterpolator(["bearing"]) } });
+  $("rose").setAttribute("transform", "rotate(0)");
+};
+function redraw(change) {
+  if (change) lastChange = change;
+  map.setProps({ layers: layers() });
+  if (change) { legend(); yearNote(); drawIndex(); if (selected !== null) siteBox(); }
+}
+
+// ======================================================================
+// LABELS: HTML on top of the map (sharp at any angle), placed after every frame;
+// more important labels first, a label that would overlap one already placed is hidden
+// ======================================================================
+let LABS = [];
+function makeLabel(text, cls, extra) {
+  const d = document.createElement("div"); d.className = "lab " + cls; d.textContent = text;
+  $("labels").appendChild(d);
+  d.style.display = "block"; const w = d.offsetWidth, h = d.offsetHeight; d.style.display = "none";
+  return { div: d, w, h, shown: false, ...extra };
+}
+function buildLabels() {
+  $("labels").innerHTML = "";
+  LABS = [];
+  LANDMARK_LABELS.forEach(l => LABS.push(makeLabel(l.name, "land", { kind: "land", lon: l.lon, lat: l.lat, top: l.h, prio: 0 })));
+  AREAS.forEach(a => LABS.push(makeLabel(a.name, "area", { kind: "area", lon: a.lon, lat: a.lat, prio: 1 })));
+  LABS.push(makeLabel("2 km from the Twin Towers", "circ", { kind: "circ", lon: ringLabel[0], lat: ringLabel[1], prio: 5 }));
+  const stLab = [];
+  CTX.stations.forEach(s => { if (!stLab.some(o => o.en === s.en && metres([o.lon, o.lat], [s.lon, s.lat]) < 400)) stLab.push(s); });
+  stLab.forEach(s => LABS.push(makeLabel(s.en, "st", { kind: "st", lon: s.lon, lat: s.lat, prio: 3 })));
+  SITES.forEach(s => {
+    const l = makeLabel(s.name, "site", { kind: "site", site: s.id, lon: s.lon, lat: s.lat, prio: s.band > 0 ? 2 : 4, rank: s.sales });
+    l.div.style.borderLeftColor = BAND_COLOURS[s.band];
+    l.div.onclick = () => select(s.id);
+    LABS.push(l);
+  });
+  LABS.sort((a, b) => a.prio - b.prio || (b.rank || 0) - (a.rank || 0));
+}
+function labelHeight(l) {
+  if (l.kind === "land") return l.top + 15;
+  if (l.kind === "site") { const s = SITES[l.site]; return (mode === "real" ? (s.height || 10) : skyHeight(s)) + 12; }
+  return 0;
+}
+function placeLabels() {
+  const vp = map.getViewports()[0]; if (!vp || !LABS.length) return;
+  const z = vp.zoom, placed = [];
+  const fits = (x0, y0, w, h) => !placed.some(p => x0 < p[2] && x0 + w > p[0] && y0 < p[3] && y0 + h > p[1]);
+  for (const l of LABS) {
+    let want = true;
+    if (l.kind === "area") want = z < ZOOM_AREAS;
+    else if (l.kind === "st") want = z >= ZOOM_STATIONS || (selected !== null && SITES[selected].station && stationName(SITES[selected].station) === l.div.textContent);
+    else if (l.kind === "site") { const b = SITES[l.site].band; want = l.site === selected || z >= ZOOM_SITES[b >= 2 ? 0 : b === 1 ? 1 : 2]; }
+    else if (l.kind === "circ") want = z >= 12.5;
+    let ok = false;
+    if (want) {
+      let [x, y, depth] = vp.project([l.lon, l.lat, labelHeight(l)]);
+      if ((l.kind === "land" || l.kind === "site") && y < 6) {           // top above the screen: pin the label to the top edge
+        const base = vp.project([l.lon, l.lat, 0]);
+        if (base[1] > 40 && base[1] < vp.height) { x = base[0] + (x - base[0]) * (6 - base[1]) / (y - base[1]); y = 6 + l.h; }
+      }
+      if (x > -60 && x < vp.width + 60 && y > -30 && y < vp.height + 30 && depth < 1) {
+        const below = l.kind === "st" || l.kind === "circ";
+        const x0 = x - l.w / 2, y0 = below ? y + 7 : y - l.h;
+        const sel = l.kind === "site" && l.site === selected;
+        if (sel || fits(x0 - 2, y0 - 1, l.w + 4, l.h + 2)) {
+          placed.push([x0 - 2, y0 - 1, x0 + l.w + 2, y0 + l.h + 1]);
+          l.div.style.transform = `translate(${Math.round(x0)}px, ${Math.round(y0)}px)`;
+          ok = true;
+        }
+      }
+    }
+    if (ok !== l.shown) { l.div.style.display = ok ? "block" : "none"; l.shown = ok; }
+    l.div.classList.toggle("sel", l.kind === "site" && l.site === selected);
+  }
+}
+
+// ======================================================================
+// PANEL
+// ======================================================================
+function legend() {
+  let h = "";
+  if (colourBy === "band") {
+    const n = [0, 0, 0, 0]; SITES.forEach(s => n[s.band]++);
+    h += `<div class="small" style="margin-bottom:3px">Colour: the band of each development's median sale price</div>`;
+    h += BAND_NAMES.map((b, i) => `<div class="legend"><span class="swatch" style="background:${BAND_COLOURS[i]}"></span><span>${i ? "<b>" + b + "</b>" : b}, ${n[i]} developments</span></div>`).join("");
+  } else if (colourBy === "psf" || year === null) {
+    h += `<div class="legend"><span class="ramp" style="background:linear-gradient(90deg, ${PSF_RAMP.join(", ")})"></span><span>median RM per sq ft</span></div>
+          <div class="rampLabels"><span>${fmt(PSF_MIN)} or less</span><span>${fmt((PSF_MIN + PSF_MAX) / 2)}</span><span>${fmt(PSF_MAX)}+</span></div>`;
+    if (colourBy === "own") h += `<div class="small" style="margin-top:4px">Pick a year to compare each development with itself.</div>`;
+  } else {
+    h += `<div class="legend"><span class="ramp" style="background:linear-gradient(90deg, ${OWN_RAMP.join(", ")})"></span><span>the year's median against its own</span></div>
+          <div class="rampLabels"><span>-${OWN_RANGE}% or less</span><span>same</span><span>+${OWN_RANGE}%</span></div>`;
+  }
+  h += `<div class="legend" style="margin-top:5px"><span class="swatch" style="background:rgb(${CONTEXT_BUILDING})"></span><span>no sales matched to the building</span></div>`;
+  if (year !== null) h += `<div class="legend"><span class="swatch" style="background:rgb(${NO_SALE})"></span><span>no sale in ${year}; faint: fewer than ${MIN_SALES_YEAR}</span></div>`;
+  if (mode === "sky") h += `<div class="small" style="margin-top:4px">Skyline: 100 m of height = RM${fmt(100 / SKY_M_PER_PSF)} per sq ft. Merdeka 118, The Exchange 106 and the Twin Towers keep their real heights for scale.</div>`;
+  h += `<div class="legend" style="margin-top:6px"><span class="swatch" style="border-radius:50%;width:9px;height:9px;background:#fff;border:1.6px solid #28303a"></span><span>rail station</span></div>`;
+  h += `<div class="rails">` + CTX.rail.map(r => `<div title="${r.name}"><span class="l" style="background:${r.colour}"></span>${r.name}</div>`).join("") + `</div>`;
+  $("legendBox").innerHTML = h;
+}
+
+function yearNote() {
+  if (year === null) { $("yearLabel").textContent = "2021 to 2026"; $("yearNote").textContent = `${fmt(SITES.reduce((a, s) => a + s.sales, 0))} sales in ${SITES.length} developments`; return; }
+  $("yearLabel").textContent = year;
+  let n = 0, k = 0;
+  SITES.forEach(s => { const y = s.years[year]; if (y) { n += y[0]; k++; } });
+  $("yearNote").textContent = `${fmt(n)} sales in ${k} developments` + (year >= 2025 ? " (still filling in)" : "");
+}
+
+function areaTable() {
+  $("areaTable").innerHTML = `<tr><th>Place</th><th>RM1m+ sales</th><th>RM per sq ft</th></tr>` +
+    AREAS.map(a => `<tr><td>${a.name}</td><td>${fmt(a.mill)}</td><td>${fmt(a.psf)}</td></tr>`).join("");
+}
+
+function drawIndex() {
+  const svg = $("chart"), W = svg.clientWidth || 300, H = 150, m = { l: 36, r: 14, t: 8, b: 18 };
+  const ys = INDEX.years, lo = -20, hi = 30;
+  const x = y => m.l + (y - ys[0]) / (ys[ys.length - 1] - ys[0]) * (W - m.l - m.r);
+  const yy = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  const sign = v => (v > 0 ? "+" : "") + v;
+  const line = (k, c, dash) => `<polyline fill="none" stroke="${c}" stroke-width="2" ${dash ? 'stroke-dasharray="4 3"' : ""} points="${ys.map((y, i) => x(y) + "," + yy(INDEX[k][i])).join(" ")}"/>` +
+    ys.map((y, i) => `<circle cx="${x(y)}" cy="${yy(INDEX[k][i])}" r="3" fill="${c}"><title>${y}: ${sign(INDEX[k][i])}%</title></circle>`).join("");
+  let s = "";
+  [-20, -10, 0, 10, 20, 30].forEach(v => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy(v)}" y2="${yy(v)}" stroke="${v === 0 ? "#9aa3ad" : "#eceff2"}"/><text x="${m.l - 4}" y="${yy(v) + 3}" text-anchor="end">${sign(v)}%</text>`);
+  ys.forEach(y => s += `<text x="${x(y)}" y="${H - 4}" text-anchor="middle">${y}</text>`);
+  if (year !== null) s += `<rect x="${x(year) - 9}" y="${m.t}" width="18" height="${H - m.t - m.b}" fill="#1d2733" opacity="0.07"/>`;
+  const band = ys.map((y, i) => x(y) + "," + yy(INDEX.same_hi[i])).concat(ys.map((y, i) => x(y) + "," + yy(INDEX.same_lo[i])).reverse());
+  s += `<polygon points="${band.join(" ")}" fill="#1b64be" opacity="0.13"/>`;
+  s += line("kl_same_pct", "#8a8f96", true) + line("raw_pct", "#c08a3e") + line("same_pct", "#1b64be");
+  svg.innerHTML = s;
+  const i = ys.indexOf(2024);
+  $("indexNote").innerHTML = `Change in price per sq ft since 2021. Near the Twin Towers the median of all sales was up ${Math.round(INDEX.raw_pct[i])}% in 2024 because new, dear towers sold that year (Agile Bukit Bintang alone was a quarter of them). The same buildings moved only ${sign(INDEX.same_pct[i])}% (95% range ${INDEX.same_lo[i]}% to +${INDEX.same_hi[i]}%), and KL as a whole stayed within 1% of 2021.`;
+}
+
+function select(id) {
+  selected = id;
+  $("siteBox").style.display = id === null ? "none" : "block";
+  redraw("colour");
+  if (id !== null) $("siteBox").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function siteBox() {
+  const s = SITES[selected], v = value(s);
+  $("siteName").textContent = s.name;
+  $("siteKind").textContent = `${s.type[0].toUpperCase() + s.type.slice(1)} · ${s.tenure} · ${s.mukim}`;
+  $("sitePrice").innerHTML = `${money(s.price)} <span style="font-size:13px;font-weight:600;color:${s.band ? BAND_COLOURS[s.band] : "#8a8478"}">${BAND_NAMES[s.band]}</span>`;
+  $("sitePriceNote").textContent = `median price of ${s.sales} sale${s.sales === 1 ? "" : "s"}, ${s.first} to ${s.last}; ${s.mill} at RM1m or more`;
+  const psf = v ? `RM${fmt(v.psf)}` + (year === null ? "" : ` in ${year} (${v.n} sale${v.n === 1 ? "" : "s"}, ${v.own > 0 ? "+" : ""}${v.own}% against its own RM${fmt(s.psf)})`)
+    : `no sales in ${year} (RM${fmt(s.psf)} over all years)`;
+  const rows = [
+    ["Per sq ft", psf],
+    ["Typical size", `${fmt(s.sqft)} sq ft`],
+    ["Walk to rail", s.walk == null ? "n/a" : `${s.walk} min to ${stationName(s.station)} (${s.line}); dashed route on the map`],
+    ["Tallest building", s.height == null ? "n/a" : `${fmt(s.height)} m (${EST_TEXT[s.hest]})`]
+  ];
+  if (s.dev != null) rows.push(["First sales", `${s.dev}: ${s.devsales} sales, probably mostly from the developer`]);
+  if (s.klcc) rows.push(["Twin Towers view", s.view == null ? "not from any floor (blocked by other towers)" :
+    `from floor ${s.view} up` + (s.viewfloors != null && s.vfloors != null ? ` (${s.viewfloors} of ${s.vfloors} floors)` : "")]);
+  $("siteTable").innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+  $("bandBar").innerHTML = s.bands.map((p, i) => p > 0 ? `<span style="width:${p}%;background:${BAND_COLOURS[i]}" title="${BAND_NAMES[i]}: ${p}%"></span>` : "").join("");
+  $("bandKey").innerHTML = s.bands.map((p, i) => `<span><span class="swatch" style="background:${BAND_COLOURS[i]}"></span> ${BAND_NAMES[i]} ${p}%</span>`).join("");
+  const svg = $("siteYears"), W = svg.clientWidth || 300, H = 86, m = { l: 40, r: 14, t: 8, b: 16 };
+  const ys = INDEX.years, vals = ys.map(y => s.years[y]).filter(Boolean).map(a => a[1]).concat([s.psf]);
+  const lo = Math.min(...vals) * 0.95, hi = Math.max(...vals) * 1.05;
+  const x = y => m.l + (y - ys[0]) / (ys[ys.length - 1] - ys[0]) * (W - m.l - m.r);
+  const yy = val => m.t + (hi - val) / (hi - lo) * (H - m.t - m.b);
+  let g = `<line x1="${m.l}" x2="${W - m.r}" y1="${yy(s.psf)}" y2="${yy(s.psf)}" stroke="#9aa3ad" stroke-dasharray="3 3"/><text x="${m.l - 4}" y="${yy(s.psf) + 3}" text-anchor="end">${fmt(s.psf)}</text>`;
+  ys.forEach(y => g += `<text x="${x(y)}" y="${H - 3}" text-anchor="middle" ${y === year ? 'style="font-weight:700;fill:#1d2733"' : ""}>${y}</text>`);
+  const pts = ys.filter(y => s.years[y]), solid = pts.filter(y => s.years[y][0] >= MIN_SALES_YEAR);
+  if (solid.length > 1) g += `<polyline fill="none" stroke="#1b64be" stroke-width="2" points="${solid.map(y => x(y) + "," + yy(s.years[y][1])).join(" ")}"/>`;
+  pts.forEach(y => { const a = s.years[y], thin = a[0] < MIN_SALES_YEAR;
+    const dv = +y === s.dev;
+    if (dv) g += `<circle cx="${x(y)}" cy="${yy(a[1])}" r="7.5" fill="none" stroke="${DEV_COLOUR}" stroke-width="2"/>`;
+    g += `<circle cx="${x(y)}" cy="${yy(a[1])}" r="${thin ? 3 : 4}" fill="${thin ? "#fff" : "#1b64be"}" stroke="#1b64be" stroke-width="1.5"><title>${y}: RM${fmt(a[1])} psf, ${a[0]} sale${a[0] === 1 ? "" : "s"}${dv ? ", probably mostly from the developer" : ""}</title></circle>`; });
+  svg.innerHTML = g;
+  $("devNote").innerHTML = s.dev != null ? `<span style="color:${DEV_COLOUR};font-weight:700">○</span> ${s.dev}: first year of recorded sales, probably mostly from the developer` : "";
+}
+
+// ======================================================================
+// CONTROLS
+// ======================================================================
+function setOn(ids, on) { ids.forEach(i => $(i).classList.toggle("on", i === on)); }
+$("modeReal").onclick = () => { mode = "real"; setOn(["modeReal", "modeSky"], "modeReal"); redraw("mode"); };
+$("modeSky").onclick = () => { mode = "sky"; setOn(["modeReal", "modeSky"], "modeSky"); redraw("mode"); };
+const COLS = ["colBand", "colPsf", "colOwn"];
+$("colBand").onclick = () => { colourBy = "band"; setOn(COLS, "colBand"); redraw("colour"); };
+$("colPsf").onclick = () => { colourBy = "psf"; setOn(COLS, "colPsf"); redraw("colour"); };
+$("colOwn").onclick = () => {
+  colourBy = "own"; setOn(COLS, "colOwn");
+  if (year === null) { year = +$("slider").value; $("allBtn").classList.remove("on"); }
+  redraw("year");
+};
+$("slider").oninput = () => { year = +$("slider").value; $("allBtn").classList.remove("on"); redraw("year"); };
+$("allBtn").onclick = () => { stop(); year = null; $("allBtn").classList.add("on"); redraw("year"); };
+$("closeSite").onclick = () => select(null);
+function stop() { if (playing) { clearInterval(playing); playing = null; $("playBtn").textContent = "Play"; } }
+$("playBtn").onclick = () => {
+  if (playing) return stop();
+  $("playBtn").textContent = "Pause"; $("allBtn").classList.remove("on");
+  year = (year === null || year === 2026) ? 2021 : year + 1;
+  $("slider").value = year; redraw("year");
+  playing = setInterval(() => { if (year >= 2026) return stop(); year++; $("slider").value = year; redraw("year"); }, PLAY_STEP_MS);
+};
+
+// ======================================================================
+// DATA
+// ======================================================================
+let LANDMARK_LABELS = [], ringLabel = null;
+const get = f => fetch(DATA_DIR + f).then(r => r.json());
+Promise.all(["priced.json", "skyline.json", "sites.json", "routes.json", "context.json", "index.json", "areas.json", "tiles.json"].map(get))
+.then(([pr, sk, st, rt, ctx, idx, ar, ti]) => {
+  SITES = st; ROUTES = rt; CTX = ctx; INDEX = idx; AREAS = ar; TILEIDX = ti.tiles;
+  PRICED = pr.rows.map(rowToBuilding);
+  SKY = sk.rows.map(rowToBuilding);
+  // landmarks: the Twin Towers (flagged) and the tallest towers, matched by height
+  SKY.forEach(b => {
+    const lm = LANDMARKS.find(l => Math.abs(l.h - b.h) < 0.5);
+    if (b.towers) b.name = "Petronas Twin Towers";
+    else if (lm) b.name = lm.name;
+    b.landmark = b.h >= LANDMARK_M;
+  });
+  const seen = {};
+  SKY.filter(b => b.name).forEach(b => { (seen[b.name] = seen[b.name] || []).push(b); });
+  LANDMARK_LABELS = Object.entries(seen).map(([name, bs]) => {
+    const c = centre(bs.flatMap(b => b.poly)); return { name, lon: c[0], lat: c[1], h: Math.max(...bs.map(b => b.h)) };
+  });
+  // 2 km circle around the Twin Towers
+  const R = 2000, n = 120, c = TOWERS_LL;
+  ringPoly = Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n;
+    return [c[0] + R * Math.sin(a) / (111320 * Math.cos(c[1] * Math.PI / 180)), c[1] + R * Math.cos(a) / 110574]; });
+  ringLabel = [c[0], c[1] - R / 110574];
+  buildLabels(); areaTable();
+  redraw("mode");
+  updateTiles(START_VIEW);
+});
+</script>
+</body>
+</html>
