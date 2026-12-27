@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KL Price Skyline</title>
-<meta name="description" content="Kuala Lumpur's condominium and serviced apartment sales from 2021 to 2026, placed on the buildings they were sold in and drawn in 3D. Like-for-like prices barely moved; the building, not the walk to rail, sets the price; and RM1m buys very different homes in different parts of the city.">
+<title>KL Price Skyline: case study</title>
+<meta name="description" content="Recorded high-rise home sales in Kuala Lumpur from 2021 to 2026, seen from the rules for foreign buyers. Most new projects ask more than recent sales nearby, 70% of the sales were below the RM1m minimum for foreigners, and prices of the same buildings barely moved.">
 <style>
 /* Fonts are stored next to this page (docs/fonts), both under the SIL Open Font License */
 @font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
@@ -17,11 +17,12 @@
   --ink: #1d2433;        /* body text */
   --muted: #5b6474;      /* captions and notes */
   --head: #8c2f1e;       /* headings: brick */
-  --b0: #c9c4b8;         /* the four price bands, as on the map */
+  --b0: #6f9fc6;         /* price bands, as on the map */
   --b1: #f0b83c;
   --b2: #e2702e;
   --b3: #b02a2a;
-  --blue: #1b64be;       /* the same buildings, as on the map */
+  --blue: #1b64be;       /* recorded sales, as in the charts */
+  --raw: #a8742b;        /* median of all sales, as in the charts */
   --paper: #ffffff;
   --rule: #e6e8ec;
   --sans: "Bricolage Grotesque", "Segoe UI", Helvetica, Arial, sans-serif;
@@ -51,7 +52,7 @@ figcaption { font-size: 0.85rem; line-height: 1.45; color: var(--muted); margin-
 .line-inner { position: relative; padding-left: 64px; max-width: 800px; margin-left: -64px; }
 .line-inner::before {
   content: ""; position: absolute; left: 6px; top: 18px; bottom: 30px; width: 24px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120'%3E%3Cg fill-opacity='0.35'%3E%3Crect x='2' y='6' width='5' height='26' fill='%23c9c4b8'/%3E%3Crect x='10' y='2' width='5' height='30' fill='%23f0b83c'/%3E%3Crect x='17' y='14' width='5' height='18' fill='%23c9c4b8'/%3E%3Crect x='4' y='62' width='5' height='30' fill='%23e2702e'/%3E%3Crect x='12' y='70' width='5' height='22' fill='%23c9c4b8'/%3E%3Crect x='18' y='56' width='4' height='36' fill='%23b02a2a'/%3E%3C/g%3E%3C/svg%3E") center top / 24px 120px repeat-y;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='120'%3E%3Cg fill-opacity='0.35'%3E%3Crect x='2' y='6' width='5' height='26' fill='%236f9fc6'/%3E%3Crect x='10' y='2' width='5' height='30' fill='%23f0b83c'/%3E%3Crect x='17' y='14' width='5' height='18' fill='%236f9fc6'/%3E%3Crect x='4' y='62' width='5' height='30' fill='%23e2702e'/%3E%3Crect x='12' y='70' width='5' height='22' fill='%236f9fc6'/%3E%3Crect x='18' y='56' width='4' height='36' fill='%23b02a2a'/%3E%3C/g%3E%3C/svg%3E") center top / 24px 120px repeat-y;
 }
 section { position: relative; margin-top: 48px; }
 h2 { font-family: var(--sans); font-weight: 700; font-size: 1.6rem; line-height: 1.2; color: var(--head); margin: 0 0 12px; }
@@ -72,7 +73,7 @@ p { margin: 0 0 14px; max-width: 40em; }
 .figure-line.b2 b { color: var(--b2); }
 .figure-line.b3 b { color: var(--b3); }
 .figure-line b .and { font-size: inherit; color: var(--muted); font-weight: 600; }
-.figure-line b .c-blue { color: var(--blue); } .figure-line b .c-raw { color: #c08a3e; } .figure-line b .c-b1 { color: #c98f10; }
+.figure-line b .c-blue { color: var(--blue); } .figure-line b .c-raw { color: var(--raw); } .figure-line b .c-b1 { color: #c98f10; }
 .figure-line > span { font-weight: 600; font-size: 0.95rem; color: var(--muted); }
 ul.plain { margin: 0 0 14px; padding-left: 1.1em; max-width: 40em; }
 ul.plain li { margin: 6px 0; }
@@ -151,167 +152,203 @@ td.num, th.num { text-align: right; }
   .terminus { margin-top: 1.5mm; padding-top: 1mm; font-size: 7.5pt; line-height: 1.25; }
   .links a[href^="http"]::after { content: " (" attr(href) ")"; font-weight: 400; color: var(--muted); }
 }
+.key { border: 1px solid #e3b9b2; border-left: 6px solid var(--b3); background: #fbf1ef; padding: 18px 20px 8px; margin: 32px 0 18px; }
+.key h3 { margin-top: 0; font-size: 1.4rem; line-height: 1.2; color: var(--b3); } .key h3::before { left: -78px; background: var(--b3); }
+.key .say { font-family: var(--sans); font-weight: 600; font-size: 1.05rem; line-height: 1.45; } .key .wide img { border-color: #e3b9b2; }
+.key ul.plain li { margin: 7px 0; }
+@media (max-width: 560px) { .key { padding: 14px 12px 4px; } .key h3::before { left: -48px; } }
+@media print { .key { padding: 3mm 4mm 1mm; margin: 4mm 0 3mm; } .key h3 { font-size: 13pt; } .key .say { font-size: 10.5pt; } .key ul.plain li { margin: 0.8mm 0; } .wide.chart img { max-height: 47mm; } .key .wide.chart img { max-height: 66mm; } section { margin-top: 4mm; } .wide.shot img { max-height: 50mm; } p, ul.plain, .takeaway, .note { max-width: none; } }
+@media print { p a[href^="http"] { color: var(--head); text-decoration: underline; } }
 </style>
 </head>
 <body>
-
 <header class="opening">
   <div>
     <h1>KL Price Skyline</h1>
-    <p class="subtitle">High-rise sales across Kuala Lumpur in 3D, 2021 to 2026</p>
-    <p class="standfirst">What does RM1m buy in Kuala Lumpur, and are prices rising? 17,556 condominium and serviced apartment sales were placed on the buildings they were sold in and drawn in 3D. Like for like, prices barely moved in five years. The building itself, not the walk to the nearest station, sets the price. And RM1m buys about 70% more space in Mont Kiara than around the Twin Towers.</p>
+    <p class="subtitle">High-rise home sales in Kuala Lumpur in 3D, 2021 to 2026, seen from the rules for foreign buyers</p>
+    <p class="standfirst">What can a foreign buyer expect in Kuala Lumpur, where no home below RM1m is open to foreigners? 26,353 recorded high-rise sales show that most new projects ask more than buyers have recently paid nearby. Prices of the same buildings have barely moved since 2021. And RM1m buys about 70% more space in Mont Kiara than around the Twin Towers.</p>
     <p class="byline">Lik Ren Tai, December 2026</p>
     <ul class="links">
-      <li><a href="pricemap.html">Open the 3D map</a></li>
+      <li><a href="index.html">Open the 3D map</a></li>
       <li class="web-link"><a href="case-study.pdf">Download this case study as a PDF</a></li>
     </ul>
   </div>
   <figure class="lead">
-    <img src="images/cs_lead.jpg" width="1280" height="720" alt="Central Kuala Lumpur in 3D, looking north. Grey buildings cover the city, with thin coloured rail lines between them. Labelled towers: Merdeka 118, the Petronas Twin Towers and The Exchange 106. Around the Twin Towers, Ampang Hilir and Bukit Bintang many buildings are coloured gold, orange and dark red, the developments whose median sale price is RM1m or more; KL Sentral and Kenny Hills and Bukit Tunku are labelled further west">
-    <figcaption>The map at real heights, looking north. Coloured buildings had sales recorded between 2021 and 2026: gold RM1m to 1.5m, orange RM1.5m to 2m, dark red RM2m or more (the band of each development's median price); grey ones had none matched.</figcaption>
+    <img src="images/cslead.jpg" width="1280" height="860" alt="Central Kuala Lumpur in 3D, looking north. Grey buildings cover the city, with coloured rail lines between them. Around the Petronas Twin Towers many towers are yellow, orange and dark red, such as The Troika, Avenue K, Banyan Tree Signature and Agile Bukit Bintang. Blue buildings stand further out. Diamonds mark new projects">
+    <figcaption>Central Kuala Lumpur, looking north. Blue: median sale price below RM1m. Yellow: RM1m to 1.5m. Orange: RM1.5m to 2m. Dark red: RM2m or more. Diamonds are new projects.</figcaption>
   </figure>
 </header>
-
 <main class="line">
 <div class="line-inner">
-
 <section>
   <h2>The question</h2>
-  <p>Buying a condominium in Kuala Lumpur means weighing a few questions that listings rarely answer with numbers. Are prices going up? Is a home next to a station worth more? Is a view of the Twin Towers worth paying for? And how far does a budget go in different parts of the city?</p>
-  <p>Foreign buyers have one more constraint. Under the Malaysia My Second Home (MM2H) rules as at December 2026, a foreigner may not buy a home in Kuala Lumpur below RM1m, whatever their MM2H tier. The Gold tier requires a purchase of RM1m or more, and the Platinum tier RM2m (RM1.5m if paid from the withdrawn deposit). That is why the map colours every development by four price bands: below RM1m, RM1m to 1.5m, RM1.5m to 2m, and RM2m or more.</p>
-  <p>The project uses only open data: every recorded high-rise sale in Kuala Lumpur from January 2021 to September 2026, published by the National Property Information Centre (NAPIC), matched to building outlines from OpenStreetMap.</p>
+  <p>Many new towers are being sold in Kuala Lumpur, while thousands of finished homes change hands every year. What do the recorded sales say about this market? Which homes reach the price that a foreign buyer has to pay, and what does that money buy? Have prices risen? And how do the prices of new projects compare?</p>
+  <p>The project takes the view of a foreign buyer, with or without a visa of the Malaysia My Second Home (MM2H) programme. It uses open data: every recorded high-rise sale in the Federal Territory of Kuala Lumpur from January 2021 to September 2026, published by the National Property Information Centre (NAPIC). It covers condominiums, apartments, serviced apartments and small office units sold as homes. Landed houses are not included.</p>
 </section>
 
 <section>
-  <h2>What we found</h2>
+  <h2>The rules for foreign buyers in Kuala Lumpur</h2>
+  <p>A foreigner can buy a home in Kuala Lumpur only from RM1m. The <a href="https://ekonomi.gov.my/sites/default/files/2025-01/GPPH%2013%20Julai%202022.pdf">federal guideline</a> sets this minimum for each home, and it is the price of the single home that counts, not the median of the building. <a href="https://www.motac.gov.my/en/?p=105434">MM2H</a> has its own minimum for each tier:</p>
+  <ul class="plain">
+    <li><b>Silver</b> asks for RM600,000, but property guides report that the RM1m of Kuala Lumpur also counts for Silver.</li>
+    <li><b>Gold</b> asks for RM1m, the same as the city's minimum.</li>
+    <li><b>Platinum</b> asks for RM2m.</li>
+  </ul>
+  <p>Some homes stay closed at any price: units kept for Bumiputera buyers, homes on Malay reserve land, and low-cost and low-medium-cost homes. Every purchase needs consent. A home bought for MM2H cannot be sold for 10 years, except to move to a home of higher value.</p>
+  <p>Each state sets its own rules. Johor adds a levy of 3% to the stamp duty of 8% that foreign buyers of homes pay everywhere in Malaysia since 1 January 2026. Property guides list no levy for Kuala Lumpur:</p>
+  <div class="table-wrap"><table>
+    <tr><th>Price of the home</th><th class="num">Kuala Lumpur, 8%</th><th class="num">Johor, 8% and 3%</th></tr>
+    <tr><td>RM1,000,000</td><td class="num">RM80,000</td><td class="num">RM110,000</td></tr>
+    <tr><td>RM1,500,000</td><td class="num">RM120,000</td><td class="num">RM165,000</td></tr>
+    <tr><td>RM2,000,000</td><td class="num">RM160,000</td><td class="num">RM220,000</td></tr>
+  </table></div>
+  <p>Legal fees come on top. Penang charges a levy of 3%, or 1.5% for high-rise homes of RM1m to 1.5m on the island. Most of Selangor, the state around Kuala Lumpur, asks for a minimum of RM2m.</p>
+</section>
 
-  <h3 class="blue">1. Like-for-like prices barely moved</h3>
-  <div class="figure-line"><b><span class="c-blue">+2.7%</span></b><span>change in price per sq ft from 2021 to 2026 for the same buildings within 2 km of the Twin Towers; across all of KL, the same developments stayed within 1% of 2021 in every year</span></div>
-  <p>Comparing each building only with itself removes the effect of which buildings happened to sell in a given year. Near the Twin Towers, the same buildings were never more than about 5% above their 2021 level (+4.8% in 2024, with a 95% range of -4.6% to +15.2%). Across Kuala Lumpur as a whole, the same developments moved by less than 1% in any year. These figures are before inflation, so in real terms prices fell slightly.</p>
+<section>
+  <h2>What I found</h2>
 
-  <h3 class="b2">2. Headline jumps come from which buildings sold</h3>
-  <div class="figure-line"><b><span class="c-raw">+25%</span><span class="and"> against </span><span class="c-blue">+4.8%</span></b><span>the 2024 median of all sales within 2 km of the Twin Towers, against the same buildings</span></div>
-  <p>The median of all sales near the Twin Towers jumped 25% in 2024 and then fell to 16.5% below 2021 by 2026. Those swings say more about the mix of sales than about prices. In 2024 one new tower, Agile Bukit Bintang, made up 28% of all sales within 2 km: 263 sales at a median of RM1,883 per sq ft, most of them probably from the developer. Without it, the 2024 median would have been up 12% rather than 25%, so this one tower made half the jump. Most of the rest also came from which buildings sold, since the same buildings rose only 4.8% that year.</p>
+  <div class="key">
+  <h3>1. Most new projects ask more than recent sales nearby</h3>
+  <p class="say">In eight of nine new projects, the starting price per sq ft is above what buyers have recently paid nearby. The buyer pays this premium on the first day, and the recorded sales do not show that it can be recovered.</p>
   <figure class="wide chart">
-    <a href="images/cs_prices.png" title="Enlarge the chart"><img src="images/cs_prices.png" width="1680" height="615" alt="Two charts. Left: change in price per sq ft since 2021. The median of all sales within 2 km of the Twin Towers (gold) goes from 0 to -1.7%, +5.4%, +25% in 2024, +1.5% and -16.5% in 2026. The same buildings (blue, with a shaded 95% range) stay between +1.3% and +4.8%. All of Kuala Lumpur, same developments (grey dashed) stays within 1% of zero. Right: the median price per sq ft of all sales within 2 km, from RM1,326 in 2021 to RM1,658 in 2024 and RM1,108 in 2026, with a dotted line without Agile Bukit Bintang that peaks lower at about RM1,490 in 2024. Labels show 263 Agile sales in 2024, 33 in 2025 and 4 in 2026"></a>
-    <figcaption>Left: price per sq ft since 2021, the same index as on the map. Right: the median of all sales within 2 km of the Twin Towers, with and without Agile Bukit Bintang. <span class="web-link">Click a chart to enlarge it; click again or press Esc to close.</span></figcaption>
+    <a href="images/csasking.png" title="Enlarge the chart"><img src="images/csasking.png" width="1781" height="987" alt="Starting price per sq ft of nine new projects against the median of recorded high-rise sales nearby. Parkside Residences +88%, Oaka Residences +86%, Aviera Bangsar South +49%, Royal Suites +42%, MAIA Mont Kiara +40%, Imperial Residences +38%, Talisa +27%, Tangen Residences +19%, Berjaya Times Square 2 -8%. Against homes of a similar size: Parkside +70%, Oaka +110%, MAIA +55%, Imperial -4%, Talisa +11%, Tangen +41%, Berjaya Times Square 2 -18%; too few sales for Aviera and Royal Suites"></a>
+    <figcaption>Starting prices published by the developers from 2023 to 2026, against recorded high-rise sales since 2023 within 1.5 km. <span class="web-link">Click a chart to enlarge it; click again or press Esc to close.</span></figcaption>
   </figure>
-  <p class="takeaway"><b>For a reader.</b> A headline such as "KLCC prices up 25%" built on a median of all sales can mostly reflect a new tower being handed over. Comparing the same buildings over time is the fairer measure, and by that measure prices from 2021 to 2026 were close to flat.</p>
+  <ul class="plain">
+    <li><b>Asking prices are high, but the picture is mixed.</b> The median difference is 40%. The range goes from 8% below (Berjaya Times Square 2) to 88% above (Parkside Residences).</li>
+    <li><b>Size does not explain it all.</b> Small homes cost more per sq ft, so size matters. Against homes of a similar size, five of the seven projects that can be compared ask more, by 11% to 110%. Imperial Residences asks 4% less and Berjaya Times Square 2 asks 18% less.</li>
+    <li><b>Few projects start at RM1m.</b> Of the twelve with a published price, only MAIA Mont'Kiara, One Eleven Menerung and Imperial Residences do. In Royal Suites, Noora and Aviera Bangsar South only the larger or dearer homes reach the minimum for foreigners.</li>
+    <li><b>There is demand.</b> The developers report 91% of Dawn KLCC as taken up (May 2025), 70% of Tower A of Oaka Residences (November 2025) and more than 65% of Park Green (April 2025).</li>
+  </ul>
+  <p>What to keep in mind: the comparison divides the starting price by the smallest size, or uses the price per sq ft that the developer gives. It covers few projects, and rebates are not known. New buildings normally cost more than older ones.</p>
+  </div>
 
-  <h3 class="b3">3. The building sets the price</h3>
-  <div class="figure-line b3"><b>+63%</b><span>higher price per sq ft for a development whose tallest building is 100 m taller, like for like (95% range +50% to +77%)</span></div>
-  <p>Within the same mukim (sub-district), three features of the building itself stand out. A development with a tallest building 100 m taller sells about 63% higher per sq ft; taller towers in Kuala Lumpur are mostly newer and more upmarket. A serviced apartment sells about 23% higher than a condominium (95% range +12% to +35%). Near the Twin Towers, developments with a view of the towers from their upper floors sell about 31% higher (95% range +11% to +54%), after allowing for distance and serviced apartments.</p>
-  <p>That last figure is as much about prestige as about the view. The newer luxury towers are the ones tall enough to see the Twin Towers, and 62 of the 127 developments near KLCC do from some floor. Inside a single building, floors with a view sold only about 2% higher, a difference too small to separate from chance; NAPIC does not record which way a unit faces. Height can also take a view away: Four Seasons Place, 343 m tall, stands about 270 m east of the Twin Towers and blocks the view from The Troika on every floor.</p>
-
-  <h3 class="b0">4. Being near rail adds nothing clear</h3>
-  <div class="figure-line"><b>+3.4%</b><span>change in price per sq ft for a 10-minute longer walk to the nearest rail station, like for like (95% range -1.6% to +8.7%): no clear effect</span></div>
-  <p>Developments within five minutes' walk of a station sold for a median of RM1,174 per sq ft, against RM648 for those more than 20 minutes away. But the close ones are mostly in the city centre and in taller, newer towers: 84% of the sites within five minutes lie in the Kuala Lumpur Town Centre mukim, against 2% of those beyond 20 minutes. Comparing like with like, the walk adds nothing clear. Mont Kiara shows why: it is the second-largest area for RM1m+ sales, yet its condominiums are about 40 to 65 minutes' walk from the nearest station.</p>
+  <h3 class="b3">2. New projects equal about three years of sales</h3>
+  <div class="figure-line b3"><b>20,900</b><span>announced homes in 29 new projects, against about 6,500 recorded high-rise sales in a year</span></div>
+  <p>Nine of the 33 new projects on the map are around KLCC, with about 6,700 homes. At the same time, 6,343 serviced apartments and 3,687 other homes stood unsold in Kuala Lumpur in the first half of 2026. A buyer who wants to sell or rent out later may face many similar homes on the market.</p>
   <figure class="wide chart">
-    <a href="images/cs_building.png" title="Enlarge the chart"><img src="images/cs_building.png" width="1680" height="585" alt="Two charts. Left: bars of the median price per sq ft by walk to the nearest rail station: up to 5 minutes RM1,174 (55 sites), 5 to 10 RM968 (136), 10 to 15 RM588 (77), 15 to 20 RM698 (67), over 20 RM648 (199). Right: like-for-like effects on price per sq ft with 95% ranges: 10 minutes further from rail +3.4% (range crossing zero), serviced apartment rather than condominium +22.8%, tallest building 100 m taller +63.3%"></a>
-    <figcaption>Left: sales-weighted median price per sq ft of developments with 5 or more sales, by walk to the nearest LRT, MRT, monorail or KTM station. Right: the same 534 developments compared like for like (same mukim, serviced apartment or not, building height, weighted by sales).</figcaption>
+    <a href="images/cssupply.png" title="Enlarge the chart"><img src="images/cssupply.png" width="1615" height="621" alt="Bars: about 20,900 announced homes in 29 new projects in and around ten areas; 6,343 unsold serviced apartments and 3,687 other unsold homes in Kuala Lumpur, first half of 2026; about 6,500 recorded high-rise sales in a year, average 2022 to 2024"></a>
+    <figcaption>The number of announced homes is a rough figure from developers, press reports and property sites, and some projects are built in phases. The unsold homes are official figures as quoted by property agencies.</figcaption>
   </figure>
 
-  <h3 class="b1">5. The RM1m+ market sits in a few places</h3>
-  <div class="figure-line b3"><b>92%</b><span>of the placed sales of RM1m or more fell within ten areas of 1.5 km, led by KLCC, Mont Kiara, Desa ParkCity and Bangsar South</span></div>
-  <p>Of the 26,353 high-rise sales in Kuala Lumpur, 30% were at RM1m or more. The other 70% fall below the city's minimum for foreign buyers. The RM1m+ sales are concentrated: 2,269 around KLCC, 1,266 in Mont Kiara, 627 in Desa ParkCity and 596 in Bangsar South and Seputeh, then Damansara Heights, the south of Bukit Bintang, Ampang Hilir, Bukit Jalil, Kenny Hills and Bukit Tunku, and KL Sentral. On the map these areas stand out in colour as soon as the view pulls back from the Twin Towers.</p>
+  <h3 class="b0">3. Seven in ten sales were below the minimum for foreigners</h3>
+  <div class="figure-line"><b>70%</b><span>of the 26,353 recorded high-rise sales were below RM1m</span></div>
+  <p>The other 30% are a much larger share than in Johor Bahru, where only 6% of the high-rise sales reach RM1m. They sit close together: ten areas hold 93% of the sales of RM1m or more that could be placed on the map, led by KLCC and Mont Kiara.</p>
+  <p>The map gives every place one of four labels, worked out from its recorded sales. Most sales reached RM1m at 219 of the 660 places, and some did at 99. At 253 places no sale did, and at 89 there are too few sales to tell. The label speaks about the price only. A home can still be closed for one of the reasons above.</p>
 
-  <h3 class="b1">6. RM1m buys very different homes</h3>
-  <div class="figure-line"><b><span class="c-b1">926</span><span class="and"> against </span><span class="c-b1">1,561 sq ft</span></b><span>median size of homes sold for RM0.9m to 1.1m around KLCC and in Mont Kiara</span></div>
-  <p>Looking only at homes that sold for about RM1m, the median size was 926 sq ft around KLCC and 861 sq ft in the south of Bukit Bintang. In Mont Kiara it was 1,561 sq ft, about 70% more, and in Damansara Heights 1,453 sq ft. Desa ParkCity, Bangsar South and Bukit Jalil sit in between at about 1,160 to 1,210 sq ft. For the same budget, the choice is between a smaller home at the centre, near the Twin Towers and the rail lines, and a much larger one further out.</p>
+  <h3 class="b1">4. RM1m buys 70% more space in Mont Kiara than at KLCC</h3>
+  <div class="figure-line"><b><span class="c-b1">920</span><span class="and"> against </span><span class="c-b1">1,561 sq ft</span></b><span>median size of homes sold for RM0.9m to 1.1m around KLCC and in Mont Kiara</span></div>
+  <p>Damansara Heights comes close to Mont Kiara, with 1,453 sq ft. Bukit Bintang offers the least space, with 861 sq ft. For the same money, the choice is between a smaller home in the centre, near the rail lines, and a much larger one further out. Mont Kiara has no station of its own: half of its places are more than 38 minutes' walk from one.</p>
   <figure class="wide chart">
-    <a href="images/cs_rm1m.png" title="Enlarge the chart"><img src="images/cs_rm1m.png" width="1680" height="645" alt="Two bar charts for ten areas. Left: sales of RM1m or more from 2021 to 2026: KLCC 2,269, Mont Kiara 1,266, Desa ParkCity 627, Bangsar South 596, Damansara Heights 283, Bukit Bintang 278, Ampang Hilir 253, Bukit Jalil 152, Kenny Hills and Bukit Tunku 108, KL Sentral 101. Right: median size of homes sold for RM0.9m to 1.1m: KLCC 926 sq ft, Mont Kiara 1,561, Desa ParkCity 1,163, Bangsar South 1,206, Damansara Heights 1,453, Bukit Bintang 861, Ampang Hilir 1,023, Bukit Jalil 1,200, Kenny Hills and Bukit Tunku 1,302, KL Sentral 1,119"></a>
-    <figcaption>Ten areas of 1.5 km, each centred where RM1m+ sales are densest. Left: sales of RM1m or more. Right: median size of the homes that sold for RM0.9m to 1.1m (number of such sales in brackets).</figcaption>
+    <a href="images/cswhere.png" title="Enlarge the chart"><img src="images/cswhere.png" width="1920" height="829" alt="Two bar charts for ten areas. Left: sales of RM1m or more: KLCC 2,279, Mont Kiara 1,260, Desa ParkCity 627, Bangsar South 596, Bukit Bintang 294, Damansara Heights 283, Ampang Hilir 259, Bukit Jalil 195, Kenny Hills and Bukit Tunku 108, KL Sentral 101. Right: median size of homes sold for about RM1m: KLCC 920 sq ft, Mont Kiara 1,561, Desa ParkCity 1,163, Bangsar South 1,206, Bukit Bintang 861, Damansara Heights 1,453, Ampang Hilir 1,023, Bukit Jalil 1,109, Kenny Hills and Bukit Tunku 1,302, KL Sentral 1,119"></a>
+    <figcaption>Ten areas, each a circle of 1.5 km. Left: recorded sales of RM1m or more, 2021 to 2026. Right: median size of the homes that sold for RM0.9m to 1.1m.</figcaption>
   </figure>
-  <p class="takeaway"><b>The takeaway.</b> From 2021 to 2026, Kuala Lumpur's high-rise prices were close to flat once each building is compared with itself; the jumps in headline medians came largely from which buildings sold, such as a new tower being handed over. What sets a price is the building, its height, its type and its outlook, far more than the walk to a station. For a buyer at the RM1m minimum, the real decision is between space and the centre: about 900 sq ft near the Twin Towers, or about 1,550 sq ft in Mont Kiara.</p>
-  <p class="note"><b>MM2H rules</b> are as at December 2026 (iProperty, IMI Daily, Asia Lifestyle Magazine), including the 8% stamp duty on transfers to foreign buyers from 1 January 2026, and they change; check the official MM2H site. Nothing here is financial or legal advice.</p>
+
+  <h3 class="blue">5. Prices of the same buildings barely moved</h3>
+  <div class="figure-line"><b><span class="c-raw">+19.7%</span><span class="and"> against </span><span class="c-blue">+4.5%</span></b><span>change near the Twin Towers from 2021 to 2024: the median of all sales, and the same buildings</span></div>
+  <p>The median of all sales within 2 km of the Twin Towers jumped in 2024 and then fell to 18.6% below 2021. These swings say more about which buildings sold than about prices. In 2024 one new tower, Agile Bukit Bintang, made up 28% of the sales, most of them probably from the developer. It alone explains 62% of the jump.</p>
+  <p>Comparing each building only with itself removes this effect. Near the Twin Towers, the same buildings were never more than 5% above 2021, and in 2026 so far they stand at +2.2% (95% range -3.2% to +7.9%). Across Kuala Lumpur, the same developments stayed within 1% of 2021 in every year. The stamp duty of 8% is more than either change.</p>
+  <figure class="wide chart">
+    <a href="images/csprices.png" title="Enlarge the chart"><img src="images/csprices.png" width="1917" height="811" alt="Left: change in price per sq ft since 2021 within 2 km of the Twin Towers. All sales: -1.3%, +1.2%, +19.7% in 2024, -2.7%, -18.6% in 2026. The same buildings: +3.8%, +0.7%, +4.5%, +2.4%, +2.2%. All of Kuala Lumpur, same developments: within 1% of zero. Right: median price per sq ft of all sales within 2 km, RM1,388 in 2021 and RM1,661 in 2024, or RM1,492 in 2024 without Agile Bukit Bintang"></a>
+    <figcaption>2025 and 2026 are incomplete, and the records of 2021 are thin. Prices are not adjusted for inflation, so in real terms they fell slightly.</figcaption>
+  </figure>
+
+  <h3 class="b2">6. The building sets the price, not the walk to rail</h3>
+  <div class="figure-line b2"><b>+64%</b><span>higher price per sq ft where the tallest building is 100 m taller, like for like (95% range +51% to +78%)</span></div>
+  <p>Places within five minutes' walk of a station sold for RM1,213 per sq ft at the median, against RM652 for those more than 20 minutes away. But 87% of the close ones are in the city centre, in taller and newer towers. Compared like for like, within the same sub-district, a walk that is 10 minutes longer has no clear effect: +3.6%, with a 95% range from -1.6% to +9.1%.</p>
+  <p>The building itself matters more. Serviced apartments sell about 23% higher than condominiums (95% range +12% to +35%), and taller buildings sell much higher. Near the Twin Towers, buildings with a view of them from the top floor sell about 27% higher (+7% to +50%). This is as much about prestige as about the view. Inside one building, floors with a view sold only 2% higher, too little to separate from chance.</p>
+  <figure class="wide chart">
+    <a href="images/csbuilding.png" title="Enlarge the chart"><img src="images/csbuilding.png" width="1917" height="733" alt="Left: median price per sq ft by walk to the nearest rail station: up to 5 minutes RM1,213, 5 to 10 RM963, 10 to 15 RM590, 15 to 20 RM706, over 20 RM652. Right: effects like for like with 95% ranges: 10 minutes further from rail +3.6%, no clear effect; serviced apartment, not condominium +23%; tallest building 100 m taller +64%"></a>
+    <figcaption>The 533 places with five or more sales. Left: median price per sq ft, weighted by sales. Right: the same places compared like for like.</figcaption>
+  </figure>
+
+  <p class="takeaway"><b>The takeaway.</b> For a foreign buyer in Kuala Lumpur, RM1m is the entrance to the market. It buys about 900 sq ft in the centre or about 1,550 sq ft in Mont Kiara. Most new projects ask more than buyers have recently paid nearby, while prices of the same buildings have barely moved since 2021. Before paying for a new home, compare its price per sq ft with recorded sales nearby, and add 8% for the stamp duty.</p>
+  <p class="note"><b>The rules</b> are as at December 2026 and they change. The RM1m minimum and the closed homes come from the federal guideline, and the MM2H minimums and the 10 years from the Ministry of Tourism, Arts and Culture (MOTAC). The stamp duty, the levies and the rules of other states come from property guides. The ministry does not define whether a serviced apartment or a small office unit counts as a residence for MM2H. Check with MOTAC, the land office and a lawyer. Nothing here is financial or legal advice.</p>
 </section>
 
 <section>
   <h2>The map</h2>
-  <p>The page opens at the Petronas Twin Towers, north up, and the rest of Kuala Lumpur is reached by dragging the map. Priced developments and the tallest towers are always drawn; the other 162,601 buildings of the city load in 3 km tiles as the view comes near them. Thin lines in the official colours trace the 11 rail lines, with a dot at each of the 115 stations, and a compass marks west, where the hot afternoon sun comes from.</p>
+  <p>The map opens at the Petronas Twin Towers and covers all of Kuala Lumpur. Buildings with sales stand in colour, and new projects have a diamond: filled when the developer has confirmed the price or the size, open when not. Lines in the official colours trace the 11 rail lines with their 115 stations. A compass marks west, where the hot afternoon sun comes from.</p>
   <ul class="plain">
-    <li><b>Real heights or a price skyline.</b> A button morphs the city between buildings at their real heights and a skyline where each priced building rises by its price per sq ft (100 m for every RM667). Merdeka 118, The Exchange 106 and the Twin Towers keep their real heights for scale.</li>
-    <li><b>Three colourings.</b> By price band (the default), by price per sq ft, or each development against its own median, year by year.</li>
+    <li><b>Switches and filters.</b> Show high-rise homes or new projects, by type of home, only places open to foreigners by price, or homes around RM1m close to rail.</li>
+    <li><b>Four colourings.</b> By price band, by price per sq ft, by type of home, or each place against its own median. The buildings can also rise by price instead of their real height.</li>
     <li><b>A year slider.</b> Drag or play through 2021 to 2026.</li>
-    <li><b>Each development.</b> A click shows its median price and band, price per sq ft, typical size, the split of its sales across the four bands, its yearly prices, the walk to the nearest station with the route drawn on the map, the height of its tallest building and where that height comes from, and, near KLCC, from which floor the Twin Towers can be seen. A development's first year of sales is marked when it was probably mostly sales from the developer.</li>
+    <li><b>Each place.</b> A click shows whether it is available to foreigners by price, the MM2H tier it can meet, the completion year with its source, prices by year, the stamp duty, the walk to rail with its route and, near KLCC, the view of the Twin Towers. For new projects it shows the starting price against sales nearby.</li>
   </ul>
   <figure class="wide shot">
-    <img src="images/cs_sky.jpg" width="1280" height="720" alt="The same view of central Kuala Lumpur in the price skyline mode: the ordinary buildings are flat, and the priced developments rise by their price per sq ft, so the dark red and orange towers around the Twin Towers, Ampang Hilir and Bukit Bintang now stand taller than the gold ones around KL Sentral; Merdeka 118, the Twin Towers and The Exchange 106 stay grey at their real heights">
-    <figcaption>The price skyline: each priced building rises by its median price per sq ft; the three tallest towers keep their real heights for scale.</figcaption>
+    <img src="images/cssky.jpg" width="1280" height="720" alt="Central Kuala Lumpur with buildings rising by price per sq ft. The ordinary buildings are flat. Dark red and orange towers around the Twin Towers and Ampang Hilir stand taller than the yellow and blue ones. Merdeka 118, the Twin Towers and The Exchange 106 stay grey at their real heights">
+    <figcaption>The price skyline: each building with sales rises by its median price per sq ft. The three tallest towers keep their real heights for scale.</figcaption>
   </figure>
   <figure class="wide shot web-only">
-    <img src="images/cs_page.jpg" width="1280" height="720" alt="The map page around the Twin Towers with Pavilion Ceylon Hill selected in blue. The panel on the left shows its median price of RM1.77m in the RM1.5m to 2m band, RM1,658 per sq ft, a typical size of 1,163 sq ft, a 9.2-minute walk to Bukit Bintang MRT, a tallest building of 210 m, first sales in 2022 probably mostly from the developer, a Twin Towers view from floor 13 up, the split of its sales across the price bands and a small chart of its yearly prices. Labels name the surrounding developments">
-    <figcaption>Pavilion Ceylon Hill selected: its walking route to Bukit Bintang MRT is dashed on the map, and its details are in the panel.</figcaption>
+    <img src="images/cspage.jpg" width="1280" height="800" alt="The map page with the new project MAIA Mont Kiara selected. The panel on the right shows its starting price, 40% above recent sales nearby, Available to foreigners: Yes, by price, and completion in the first half of 2031">
+    <figcaption>The new project MAIA Mont'Kiara selected, with its details on the right.</figcaption>
   </figure>
 </section>
 
 <section>
   <h2>The data</h2>
-  <p class="note"><b>What a sale is.</b> Each sale is a recorded transfer, from a developer or between owners: the file does not say which. Its month is when the transfer was recorded, not when the buyer signed. A developer's sales are usually transferred in a batch once the building has its strata titles, often a year or more after signing, so the newest developments appear late. As a rough rule, a development's first year of sales is marked as probably mostly from the developer when it came after 2021 with 10 or more sales: 21 developments and 698 sales.</p>
+  <p class="note"><b>What a sale is.</b> Each sale is a recorded transfer, from a developer or between owners: the file does not say which. New towers often appear only after they are finished, but not always: 350 sales at 8 places were recorded in a year before completion. The sales run to September 2026. The map will be refreshed from time to time with newer data, and this page will say when.</p>
   <div class="table-wrap"><table class="list">
     <tr><th>What</th><th>Source</th><th>Used for</th></tr>
-    <tr><td>Residential sales, January 2021 to September 2026</td><td>NAPIC Open Transaction Data (JPPH, Valuation and Property Services Department)</td><td>Prices, sizes, floors, the four bands and the yearly comparisons</td></tr>
-    <tr><td>Buildings, residential compounds, names, levels and heights</td><td>OpenStreetMap</td><td>Placing each scheme on its buildings, and the 3D city</td></tr>
+    <tr><td>High-rise sales, January 2021 to September 2026</td><td>NAPIC Open Transaction Data (JPPH, Valuation and Property Services Department)</td><td>Prices, sizes, floors, types and years</td></tr>
+    <tr><td>Buildings, streets, stations, rail lines, water, parks, boundary</td><td>OpenStreetMap</td><td>Placing the sales, the walk to rail, and the map</td></tr>
     <tr><td>Building heights and floor counts</td><td>Overture Maps Foundation</td><td>Heights where OpenStreetMap has none</td></tr>
-    <tr><td>Rail stations, entrances, lines and their colours; streets and footpaths</td><td>OpenStreetMap (via osmnx and Overpass)</td><td>The walk to rail and the map's rail lines</td></tr>
-    <tr><td>Parks, water, main roads, the boundary of the Federal Territory</td><td>OpenStreetMap</td><td>The map</td></tr>
-    <tr><td>Place search</td><td>Nominatim (OpenStreetMap)</td><td>Placing schemes whose name is not on a building</td></tr>
+    <tr><td>New projects</td><td>Developers' pages, announcements and listings; press reports and property sites</td><td>Starting prices, sizes, completion, number of homes</td></tr>
+    <tr><td>Completion years</td><td>Property sites and lists, looked up by hand</td><td>Shown on the map, most as not confirmed</td></tr>
+    <tr><td>Unsold homes</td><td>NAPIC Property Market Report First Half 2026, as quoted by property agencies</td><td>Finding 2</td></tr>
   </table></div>
 </section>
 
 <section>
-  <h2>Ten notebooks</h2>
+  <h2>Fifteen notebooks</h2>
   <div class="table-wrap"><table class="list">
     <tr><th>Notebook</th><th>What it does</th></tr>
-    <tr><td>00feasibilitycheck</td><td>Reads the NAPIC files, checks what they hold, and tests the idea on the area around KLCC.</td></tr>
-    <tr><td>01buildingsandprices</td><td>Places the schemes within 2 km of the Twin Towers on their buildings, checked by hand, with heights and prices per year.</td></tr>
-    <tr><td>02walktorail</td><td>The walk from each KLCC development to the nearest station or station entrance.</td></tr>
-    <tr><td>03viewcheck</td><td>From which floor each KLCC development can see the Twin Towers, and what a view is worth.</td></tr>
-    <tr><td>04timeandwebdata</td><td>The first price index for KLCC, comparing each building with itself.</td></tr>
-    <tr><td>05kldownloads</td><td>Downloads OpenStreetMap for all of Kuala Lumpur in 3 km tiles, the rail lines and Overture heights.</td></tr>
-    <tr><td>06klschemes</td><td>Places every high-rise scheme in KL on its buildings, fills in heights, and works out prices, bands, years, the developer flag and the RM1m+ areas.</td></tr>
-    <tr><td>07klwalk</td><td>Joins the walking networks of all of KL and measures the walk from every development to rail.</td></tr>
-    <tr><td>08klwebdata</td><td>Writes the files for the map and the price index.</td></tr>
-    <tr><td>09casestudy</td><td>Draws the charts in this case study.</td></tr>
+    <tr><td>00feasibilitycheck</td><td>Reads the sales files, checks what they hold and tests the idea on the area around KLCC.</td></tr>
+    <tr><td>01buildingsandprices</td><td>Places the schemes within 2 km of the Twin Towers on their buildings.</td></tr>
+    <tr><td>02walktorail</td><td>Measures the walk from each KLCC development to the nearest station or station entrance.</td></tr>
+    <tr><td>03viewcheck</td><td>Works out who can see the Twin Towers, and what a view is worth.</td></tr>
+    <tr><td>04timeandwebdata</td><td>Measures prices over time near the Twin Towers, comparing each building with itself.</td></tr>
+    <tr><td>05kldownloads</td><td>Downloads the map of all Kuala Lumpur in tiles of 3 km, the rail lines and the building heights.</td></tr>
+    <tr><td>06klschemes</td><td>Places every high-rise scheme on its buildings and works out prices and areas.</td></tr>
+    <tr><td>07klwalk</td><td>Measures the walk from every development in Kuala Lumpur to rail.</td></tr>
+    <tr><td>08klwebdata</td><td>Prepares surroundings, walking routes and prices over time for the map.</td></tr>
+    <tr><td>09casestudy</td><td>Works out the findings on existing homes: prices over time, buildings and places.</td></tr>
+    <tr><td>10rm1mshortlist</td><td>Finds developments with many sales around RM1m close to rail.</td></tr>
+    <tr><td>11labels</td><td>Gives every place the same labels, such as Available to foreigners.</td></tr>
+    <tr><td>12newprojects</td><td>Compares the starting prices of new projects with recorded sales nearby.</td></tr>
+    <tr><td>13webfiles</td><td>Writes the files for the map.</td></tr>
+    <tr><td>14casestudy</td><td>Draws the charts in this case study.</td></tr>
   </table></div>
-</section>
-
-<section>
-  <h2>Problems in the data, and how they were handled</h2>
-  <ul class="plain">
-    <li><b>Names, not addresses.</b> NAPIC gives a scheme name and a mukim but no address or coordinates. Schemes were matched to OpenStreetMap buildings and residential compounds by name (cleaned of words such as Residensi, Kondominium or Service Apartment, with numbers required to match), then by place search, with lists of known aliases and of wrong places. 700 of the 1,127 schemes were placed: 67% of the sales and 82% of the RM1m+ sales.</li>
-    <li><b>Houses and stations caught in compounds.</b> Linking every building inside a named compound would also have pulled in houses, stations, schools and places of worship, so those are left out.</li>
-    <li><b>Missing heights.</b> Where OpenStreetMap and Overture have no height, the highest floor sold in NAPIC gives a lower bound (1,152 priced buildings); a few towers come from listing pages; 30 large priced buildings still have a guessed height. The map says where each height comes from.</li>
-    <li><b>Developer or owner.</b> The file mixes both; the first-year flag is a rough rule and some older buildings also meet it.</li>
-    <li><b>Thin recent years.</b> 2025 and 2026 have fewer sales because transfers are recorded late.</li>
-  </ul>
 </section>
 
 <section>
   <h2>Limits</h2>
-  <p>These are recorded transfers only: no asking prices, rents, new launches or units still under construction, and no unit numbers or facings, so views and sun can only be judged building by building. About a third of the sales could not be placed on a building, mostly small schemes or schemes with generic names; the largest RM1m+ gaps include 22 Mont Kiara, Pantai Estet, Duta Kiara and Park 2 at Pavilion Bukit Jalil. Building heights are partly estimated, and buildings are drawn as solid blocks of their full height. The like-for-like comparisons control for a few features only; newer, taller and more upmarket towers go together, and the data cannot separate them fully. The walk to rail is along mapped streets and footpaths, which may miss shortcuts through buildings and malls.</p>
-</section>
-
-<section>
-  <h2>Updates</h2>
-  <p>The sales run to September 2026. Some of Kuala Lumpur's newest developments are not in the data yet, because their sales appear only once the transfers are recorded. The map will be refreshed from time to time with newer NAPIC data, and this page will say when.</p>
+  <ul class="plain">
+    <li><b>Not every sale is on the map.</b> The sales file gives a scheme name but no address. The 660 places hold 66% of the high-rise sales, and 83% of those of RM1m or more. The largest gaps are Residensi 22 Mont Kiara, Kondominium Pantai Estet and Residensi Duta Kiara.</li>
+    <li><b>Asking prices are not sale prices.</b> Prices of new projects are shown only when the developer has published them. They may have changed since, and rebates are not known.</li>
+    <li><b>Positions of new projects.</b> 24 of the 33 stand at a rough position. With every compared project moved by 500 m, the same eight stay above the sales nearby.</li>
+    <li><b>Like for like has its limits.</b> Newer, taller and more upmarket towers go together, and the data cannot separate them fully.</li>
+    <li><b>Heights and shapes.</b> Most heights are estimates, and 38 large places are drawn as one block although they may have several towers.</li>
+    <li><b>Completion years</b> are given for 50 places only, because they are not in the sales file.</li>
+    <li><b>Not in the data:</b> rents, service charges, the condition of a home, the way a unit faces, and whether a home may be sold to a foreigner.</li>
+  </ul>
 </section>
 
 <section>
   <h2>Where this could be useful</h2>
   <ul class="plain">
-    <li><b>Buyers:</b> a quick view of where each price band sits, what a budget buys where, and how a development's prices have moved against themselves.</li>
-    <li><b>Reading property news:</b> a reminder to ask whether a price rise compares the same buildings or just a different mix of sales.</li>
-    <li><b>Agents and analysts:</b> with listing, rent or launch data added to the same buildings, the map could show asking against selling prices, yields and the pipeline of new towers.</li>
+    <li><b>Buyers:</b> see which places reach RM1m, what the money buys, and what others paid nearby before looking at a new project.</li>
+    <li><b>Reading property news:</b> ask whether a price rise compares the same buildings or only a different mix of sales.</li>
+    <li><b>Agents and analysts:</b> with rents added to the same buildings, the map could also show yields.</li>
   </ul>
 </section>
 
 <section>
   <h2>About</h2>
-  <p>Lik Ren Tai applies data science in two fields: environmental science and railway systems. This project was built with Python (pandas, GeoPandas, osmnx, NetworkX, SciPy, statsmodels, matplotlib) and deck.gl for the 3D map.</p>
-  <p class="terminus">Sales: National Property Information Centre (NAPIC), Valuation and Property Services Department (JPPH), Ministry of Finance Malaysia, Open Transaction Data. Buildings, rail, streets, parks and boundaries: OpenStreetMap contributors (ODbL), via Overpass and Nominatim. Heights: Overture Maps Foundation. MM2H rules: iProperty, IMI Daily, Asia Lifestyle Magazine (December 2026). This is an independent project, not affiliated with or endorsed by any of the sources, and not financial or legal advice.</p>
+  <p>Lik Ren Tai applies data science in two fields: environmental science and railway systems. This project was built with Python (pandas, GeoPandas, osmnx, NetworkX, SciPy, statsmodels, matplotlib) and deck.gl for the 3D map. A sister project covers <a href="https://likrentai.github.io/jbpriceskyline/case-study.html">Johor Bahru</a>.</p>
+  <p class="terminus">Sales: National Property Information Centre (NAPIC), Valuation and Property Services Department (JPPH), Ministry of Finance Malaysia, Open Transaction Data. Map: OpenStreetMap contributors (ODbL), via Overpass and Nominatim. Buildings: Overture Maps Foundation. Rules: Ministry of Economy, MOTAC, and property guides such as Property Sifu (December 2026). This is an independent project, not affiliated with or endorsed by any of the sources or developers, and not financial or legal advice.</p>
 </section>
-
 </div>
 </main>
 <div id="zoom" role="dialog" aria-label="Enlarged chart"><button class="close" type="button">Close</button><img alt=""></div>
